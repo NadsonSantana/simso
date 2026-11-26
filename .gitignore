@@ -1,0 +1,4 @@
+back-end/build/
+back-end/compile_commands.json
+out/
+**/.DS_Store

@@ -1,0 +1,11 @@
+{
+  "quantum": 3,
+  "sobrecarga_contexto": 1,
+  "processos": [
+    {"id": "P1", "chegada": 0, "execucao": 8, "deadline": 30, "prioridade": 3},
+    {"id": "P2", "chegada": 1, "execucao": 3, "deadline": 6,  "prioridade": 2},
+    {"id": "P3", "chegada": 2, "execucao": 4, "deadline": 12, "prioridade": 1},
+    {"id": "P4", "chegada": 4, "execucao": 2, "deadline": 9,  "prioridade": 4},
+    {"id": "P5", "chegada": 6, "execucao": 5, "deadline": 16, "prioridade": 2}
+  ]
+}
