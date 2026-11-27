@@ -38,6 +38,13 @@ FetchContent_Declare(
     GIT_SHALLOW    TRUE
 )
 
+FetchContent_Declare(
+    httplib
+    GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
+    GIT_TAG        v0.48.0
+    GIT_SHALLOW    TRUE
+)
+
 # stb não tem CMakeLists: só baixamos os headers (stb_image_write e stb_easy_font)
 FetchContent_Declare(
     stb
@@ -47,7 +54,19 @@ FetchContent_Declare(
 )
 
 set(CLI11_PRECOMPILED OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(nlohmann_json cli11 doctest stb)
+
+# o servidor só precisa de HTTP simples: sem compressão nem TLS
+set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_USE_ZLIB_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_USE_BROTLI_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_USE_ZSTD_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+
+# o build com MinGW não expõe GetAddrInfoExCancel de forma confiável
+if(MINGW)
+    set(HTTPLIB_USE_NON_BLOCKING_GETADDRINFO OFF CACHE BOOL "" FORCE)
+endif()
+
+FetchContent_MakeAvailable(nlohmann_json cli11 doctest httplib stb)
 
 add_library(stb INTERFACE)
 target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
@@ -76,6 +95,12 @@ endif()
 add_executable(simso cli.cc)
 target_link_libraries(simso PRIVATE simso_core CLI11::CLI11)
 set_target_properties(simso PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+
+# servidor HTTP usado pela interface web (POST /simulate)
+find_package(Threads REQUIRED)
+add_executable(server server.cc)
+target_link_libraries(server PRIVATE simso_core httplib::httplib Threads::Threads)
+set_target_properties(server PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
 option(SIMSO_BUILD_TESTS "compila os testes automáticos" ON)
 if(SIMSO_BUILD_TESTS)

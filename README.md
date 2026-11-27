@@ -28,6 +28,7 @@ cd back-end
 make          # compila (build/linux/simso)
 make test     # roda os testes automáticos
 make casos    # roda casos/*.json com os 7 algoritmos e grava tudo em out/
+make run      # servidor da interface web em http://127.0.0.1:8080
 make clean
 ```
 
@@ -69,6 +70,85 @@ comparativa no final.
   termino, espera, turnaround, resposta, deadline_ok?
 - **Resumo:** médias, throughput, % de CPU ociosa (ociosa + sobrecarga),
   trocas de contexto, preempções, deadlines perdidos, page faults.
+
+---
+
+## 🌐 Interface web
+
+Interface em React + Vite no estilo do **Salesforce Lightning Design System**
+(SLDS 1): o CSS, os ícones e as ilustrações oficiais vêm do pacote
+`@salesforce-ux/design-system`, e os componentes React em
+`front-end/src/components/slds.tsx` montam o markup `slds-*` documentado em
+https://v1.lightningdesignsystem.com (cabeçalho global, barra de navegação do
+app, page header, cards com ícones "standard", botões, badges, campos,
+toggle, grupo de botões de rádio, tabelas e navegação vertical).
+
+| Página | O que faz |
+|--------|-----------|
+| Simulador | edita processos e parâmetros, mostra o Gantt com reprodução passo a passo, o estado da CPU e da fila de prontos em cada instante, o log de eventos, os indicadores e a tabela final |
+| Comparativo | roda os 7 algoritmos com a mesma entrada: linha do tempo da CPU de cada um, gráficos por métrica e tabela comparativa |
+| Algoritmos | mostra a documentação de `back-end/docs/` |
+
+O acabamento visual (superfícies, raios, sombra, tipografia DM Sans, indicadores
+com ícone em círculo, tabelas com linhas alternadas arredondadas) segue o
+["Free Admin Dashboard"](https://www.figma.com/community/file/1391324549467752410/free-admin-dashboard)
+de Ali, licenciado em CC BY 4.0; a cor de destaque continua sendo o azul do
+Lightning. Todos os valores ficam em `front-end/src/styles/tokens.css` como
+tokens semânticos (`--bg-canvas`, `--bg-surface`, `--text-primary`,
+`--accent-primary`, `--chart-*`, `--status-*`...), com contraste WCAG AA
+conferido nos dois temas.
+
+**Cores.** Neutros em ardósia fria (a mesma família nos dois temas) ocupam a
+maior parte da tela; a primária azul do Lightning fica reservada a ação (botões,
+foco, item ativo, cursor e o melhor valor nos gráficos); sobrecarga, erros e
+espera usam tons quentes, opostos ao azul, para nunca parecerem ação. Os estados
+do Gantt seguem o enunciado (verde = execução, vermelho = sobrecarga,
+cinza = estouro) com tons escolhidos para daltonismo, e a sobrecarga e a espera
+pelo disco têm listras, para não depender só da cor. Textos têm contraste
+≥ 4,5:1 e bordas de campo, ícones e barras ≥ 3:1 nos dois temas. As rampas
+(`--neutral-*`, `--primary-*`) e os tokens semânticos ficam em
+`front-end/src/styles/tokens.css`; o Gantt em PNG/SVG da linha de comando usa
+as mesmas cores do tema claro.
+
+O tema (claro, escuro ou o do sistema) fica no alternador sol/lua/tela do
+cabeçalho, é lembrado entre visitas e começa seguindo o sistema operacional. Cada processo
+tem uma cor de identidade da paleta do SLDS, validada para daltonismo nos dois
+temas (sempre ao lado do ID); o Gantt cresce em ordem de tempo e o
+cursor desliza durante a reprodução; a CPU pulsa quando executa, gira na troca
+de contexto e "cochila" quando está ociosa; e o fim da reprodução sem nenhum
+deadline perdido ganha confete. Todas as animações são desligadas quando o
+sistema pede movimento reduzido.
+
+A simulação acontece no servidor C++ (`back-end/server.cc`, `POST /simulate`),
+o mesmo motor da linha de comando. A fila de prontos mostrada em cada instante
+vem dos eventos do motor, não é reconstruída no navegador.
+
+```bash
+# terminal 1: servidor em http://127.0.0.1:8080
+cd back-end && make run
+
+# terminal 2: interface em http://localhost:5173 (repassa /simulate para o servidor)
+cd front-end && npm install && npm run dev
+```
+
+`npm run build` gera a versão de produção em `front-end/dist/`;
+`npm run lint` roda o ESLint.
+
+### API
+
+`POST /simulate` recebe o mesmo JSON dos arquivos de `casos/` mais
+`"algoritmo"` (`"fifo"`, ..., `"fuzzy"` ou `"all"`) e responde
+`{"resultados": [...]}`, um objeto por algoritmo no mesmo formato de
+`simso --json`. Entrada inválida responde 400 com `{"erro": "..."}` apontando o
+campo.
+
+### 🐳 Docker
+
+```bash
+docker compose up --build
+```
+
+A interface fica em http://localhost e a API atrás do nginx, no mesmo endereço.
 
 ---
 
@@ -114,14 +194,19 @@ casos/                 # casos do enunciado: base, ociosidade, memória virtual,
 scripts/               # comparar_todos.sh (usado por make casos)
 back-end/
   cli.cc               # programa simso
+  server.cc            # servidor HTTP da interface web (POST /simulate)
   internals/           # motor, entrada, métricas, memória virtual, gerador aleatório
   schedulers/          # uma política por arquivo (policy.h = interface comum)
   output/              # Gantt (SVG/PNG), tabelas, CSV/JSON, log de eventos
   docs/                # engine.md e um documento por algoritmo
   tests/               # testes automáticos (doctest)
+front-end/
+  src/components/      # slds.tsx (componentes do Lightning) e as telas
+  src/lib/             # tipos, API, estado em cada instante, casos de exemplo
+  src/styles/tokens.css  # tokens semânticos dos temas claro e escuro
+  src/styles/app.css   # layout, acabamento do SLDS, Gantt e animações
+Dockerfile             # interface + servidor atrás do nginx
 ```
 
 Leia primeiro [back-end/docs/engine.md](back-end/docs/engine.md): ele explica
 o motor comum e as regras de troca de contexto.
-
-A interface web (React) do `trabalho-so-2026.1` ainda não foi portada.

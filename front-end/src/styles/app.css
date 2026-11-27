@@ -1,0 +1,1788 @@
+/*
+ * Estilos do SimSO sobre o Salesforce Lightning Design System (SLDS 1), com o
+ * acabamento visual do "Free Admin Dashboard" (Figma). Todas as cores, raios,
+ * sombras e fontes vêm dos tokens semânticos de styles/tokens.css, que trocam
+ * de valor no tema escuro (classe sim-dark no <html>, ver lib/theme.ts).
+ */
+
+/* ------------------------------------------------------------ base */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.sim-icon {
+  fill: currentColor;
+}
+
+a,
+a:hover {
+  color: var(--accent-text);
+}
+
+.text-subtle,
+.sim-help {
+  color: var(--text-secondary);
+}
+
+.text-danger {
+  fill: var(--chart-overhead);
+  color: var(--chart-overhead);
+}
+
+.sim-help {
+  margin-top: 0.25rem;
+}
+
+.app {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+}
+
+/* ------------------------------------------------------------ cabeçalho global e navegação */
+.sim-global-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 3.125rem;
+  padding: 0 1rem;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.sim-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sim-brand strong {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.sim-brand small {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* marca: três barras de Gantt "executando" */
+.brand-mark {
+  display: grid;
+  gap: 2px;
+  width: 2rem;
+  height: 2rem;
+  padding: 6px 5px;
+  border-radius: 0.25rem;
+  background: var(--brand-mark-bg);
+}
+
+.brand-mark span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--brand-mark-run);
+}
+
+.brand-mark span:nth-child(1) {
+  width: 60%;
+}
+
+.brand-mark span:nth-child(2) {
+  width: 30%;
+  margin-left: 60%;
+  background: var(--brand-mark-overhead);
+}
+
+.brand-mark span:nth-child(3) {
+  width: 70%;
+  margin-left: 30%;
+}
+
+/* alternador de tema: três botões de ícone num trilho arredondado */
+.sim-theme-switcher {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-sunken);
+}
+
+.sim-theme-switcher button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.sim-theme-switcher button:hover {
+  color: var(--text-primary);
+}
+
+.sim-theme-switcher button.is-active {
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+  box-shadow: 0 1px 3px rgba(20, 20, 43, 0.12);
+}
+
+.sim-theme-switcher button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sim-theme-switcher svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sim-context-bar {
+  position: sticky;
+  top: 3.125rem;
+  z-index: 19;
+}
+
+.sim-nav-button {
+  height: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------ página */
+.content {
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 3rem;
+}
+
+.sim-page-header {
+  margin-bottom: 0.75rem;
+}
+
+.sim-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.sim-page-actions .slds-form-element {
+  min-width: 14rem;
+}
+
+.stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* o SLDS separa cards empilhados com margem; aqui quem separa é o grid */
+.stack .slds-card,
+.input-grid .slds-card,
+.state-grid .slds-card,
+.guide .slds-card {
+  margin-top: 0;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.state-grid {
+  display: grid;
+  grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.state-grid .slds-card {
+  height: 100%;
+}
+
+@media (max-width: 1100px) {
+  .input-grid,
+  .state-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .sim-brand small,
+  .slds-context-bar__primary {
+    display: none;
+  }
+
+  .sim-global-header {
+    height: auto;
+    min-height: 3.125rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 1rem;
+  }
+}
+
+.sim-card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sim-card-description {
+  margin-top: 0.125rem;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1rem;
+}
+
+.settings-grid .slds-form-element {
+  margin: 0;
+}
+
+.span-all {
+  grid-column: 1 / -1;
+}
+
+.vm-settings {
+  margin-top: 1rem;
+}
+
+.sim-divider {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 1rem 0;
+}
+
+.sim-toggle .slds-form-element__label {
+  font-weight: 700;
+}
+
+.sim-spinner-wrap {
+  position: relative;
+  display: inline-block;
+  width: 1.5rem;
+  height: 1rem;
+}
+
+/* ------------------------------------------------------------ tabelas */
+.sim-table-wrap {
+  overflow-x: auto;
+}
+
+.slds-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.slds-table .strong,
+.slds-table tfoot th {
+  font-weight: 700;
+}
+
+.slds-table tfoot td,
+.slds-table tfoot th {
+  border-top: 1px solid var(--border-strong);
+}
+
+.process-editor td,
+.process-editor th {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.process-editor .actions {
+  width: 1%;
+  text-align: right;
+}
+
+.sim-id-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.sim-input-id {
+  width: 5rem;
+}
+
+.sim-input-xs {
+  width: 4.5rem;
+  text-align: right;
+  margin-left: auto;
+  display: block;
+}
+
+/* ------------------------------------------------------------ notificações */
+.sim-notify {
+  border-radius: 0.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.sim-notify-icon {
+  fill: currentColor;
+}
+
+.sim-notify-error {
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
+}
+
+.sim-notify-success {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+
+.sim-notify-warning {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+}
+
+.sim-notify-info {
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+
+.sim-finish {
+  position: static;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.sim-finish-icon {
+  fill: currentColor;
+}
+
+.sim-finish.slds-theme_success {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+
+.sim-finish.slds-theme_warning {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+}
+
+.sim-finish .slds-text-heading_small {
+  color: inherit;
+}
+
+.sim-badge-icon {
+  fill: currentColor;
+}
+
+.sim-tooltip {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.sim-tooltip .slds-popover__body {
+  display: grid;
+  gap: 2px;
+}
+
+/* ------------------------------------------------------------ estado vazio */
+.sim-empty {
+  padding: 1.5rem 1rem;
+}
+
+.sim-illustration {
+  width: 10rem;
+  height: auto;
+  margin: 0 auto 1rem;
+  display: block;
+}
+
+/* ------------------------------------------------------------ reprodução e Gantt */
+.playback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.playback-slider {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.playback-slider .slds-slider__range::-webkit-slider-runnable-track {
+  background: var(--border-strong);
+}
+
+.playback-slider .slds-slider__range::-moz-range-track {
+  background: var(--border-strong);
+}
+
+.playback-time {
+  min-width: 6rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.playback-time strong {
+  color: var(--text-primary);
+}
+
+.playback-speed {
+  width: 8.5rem;
+}
+
+.gantt-wrap {
+  position: relative;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.gantt {
+  display: block;
+  cursor: crosshair;
+}
+
+.gantt.strips {
+  cursor: default;
+}
+
+.gantt text {
+  dominant-baseline: central;
+}
+
+.g-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.g-axis {
+  fill: var(--chart-axis);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.g-track {
+  fill: var(--chart-track);
+}
+
+.g-row-label {
+  fill: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.g-row-meta {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  text-anchor: end;
+}
+
+.g-row-meta.start {
+  text-anchor: start;
+}
+
+.g-run {
+  fill: var(--chart-run);
+  background: var(--chart-run);
+}
+
+.g-late {
+  fill: var(--chart-late);
+  background: var(--chart-late);
+}
+
+.g-overhead {
+  fill: var(--chart-overhead);
+  background: var(--chart-overhead);
+}
+
+.g-idle {
+  fill: var(--chart-idle);
+  stroke: var(--chart-idle-edge);
+  background: var(--chart-idle);
+}
+
+.g-disk {
+  fill: url(#g-hatch);
+}
+
+.g-disk-bg {
+  fill: var(--chart-disk-bg);
+}
+
+.g-disk-line {
+  stroke: var(--chart-disk);
+  stroke-width: 3;
+}
+
+.future {
+  opacity: 0.22;
+}
+
+.g-seg:hover rect:not(.future) {
+  filter: brightness(1.08);
+}
+
+.g-seg-label {
+  fill: var(--chart-on-run);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.g-arrival {
+  fill: var(--text-secondary);
+}
+
+.g-fault {
+  fill: var(--chart-disk);
+}
+
+.g-deadline {
+  stroke: var(--text-primary);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.g-deadline.missed {
+  stroke: var(--chart-overhead);
+}
+
+.g-cursor {
+  stroke: var(--chart-cursor);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.g-cursor-dot {
+  fill: var(--chart-cursor);
+  pointer-events: none;
+}
+
+.gantt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.gantt-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.gantt-legend .swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 4px; /* quadradinho arredondado da legenda do Figma */
+}
+
+.g-seg-label.late {
+  fill: var(--chart-on-late);
+}
+
+/* sobrecarga: listras diagonais sobre o vermelho (codificação secundária) */
+.g-ovh-stripe {
+  stroke: var(--chart-overhead-stripe);
+  stroke-width: 2;
+}
+
+.g-ovh-hatch {
+  fill: url(#g-ovh);
+  pointer-events: none;
+}
+
+.g-ovh-hatch-strip {
+  pointer-events: none;
+}
+
+.gantt-legend .swatch.g-overhead,
+.gantt-legend .swatch-overhead {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--chart-overhead) 0 3px,
+    color-mix(in srgb, var(--chart-overhead) 60%, var(--bg-surface)) 3px 5px
+  );
+}
+
+.gantt-legend .swatch.g-idle {
+  box-shadow: inset 0 0 0 1px var(--chart-idle-edge);
+}
+
+.gantt-legend .g-disk-swatch {
+  background: repeating-linear-gradient(45deg, var(--chart-disk) 0 2px, var(--chart-disk-bg) 2px 5px);
+}
+
+.swatch-line {
+  width: 0;
+  height: 0.875rem;
+  border-left: 2px dashed var(--text-primary);
+  margin: 0 0.4rem;
+}
+
+.swatch-arrival {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 6px solid var(--text-secondary);
+}
+
+.swatch-fault {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--chart-disk);
+}
+
+/* ------------------------------------------------------------ estado da CPU */
+.cpu-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+}
+
+.cpu-banner div {
+  display: grid;
+}
+
+.cpu-banner span {
+  font-size: 0.75rem;
+}
+
+.cpu-banner .sim-icon {
+  fill: currentColor;
+}
+
+.cpu-success {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+
+.cpu-error {
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
+}
+
+.cpu-done {
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+
+.subheading {
+  margin: 1rem 0 0.5rem;
+}
+
+.ready-queue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ready-queue .slds-pill {
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem 0.125rem 0.25rem;
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+.ready-pos {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.proc-status {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proc-status li {
+  display: grid;
+  grid-template-columns: 3.5rem 10.5rem minmax(3rem, 1fr) 3rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.proc-progress-text {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.sim-progress .slds-progress-bar__value {
+  transition: width 0.2s linear;
+}
+
+.event-log {
+  max-height: 24rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+}
+
+.event-log li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.event-log li:last-child {
+  border-bottom: 0;
+}
+
+.event-t {
+  min-width: 3rem;
+  font-family: Consolas, Menlo, Monaco, Courier, monospace;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.event-detail {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.event-queue {
+  font-family: Consolas, Menlo, Monaco, Courier, monospace;
+}
+
+/* ------------------------------------------------------------ identidade dos processos */
+.process-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg-surface);
+}
+
+.process-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.process-chip.sm .process-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+/* ------------------------------------------------------------ indicadores */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--grid-gap);
+}
+
+/* indicador no formato do Figma: ícone num círculo translúcido, número e rótulo */
+.stat-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--card-padding);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--bg-surface-sunken);
+}
+
+.stat-icon .sim-icon {
+  fill: var(--accent-primary);
+}
+
+.stat-icon.danger {
+  background: var(--status-error-bg);
+}
+
+.stat-icon.danger .sim-icon {
+  fill: var(--status-error-text);
+}
+
+.stat-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stat-value {
+  font: var(--text-kpi);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value.danger {
+  color: var(--status-error-text);
+}
+
+.stat-label {
+  font: var(--text-body);
+  color: var(--text-secondary);
+}
+
+.stat-unit {
+  font: var(--text-small);
+  color: var(--text-secondary);
+}
+
+/* ------------------------------------------------------------ comparativo */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(25rem, 1fr));
+  gap: 1.5rem 2rem;
+}
+
+.metric-chart {
+  margin: 0;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.metric-chart figcaption {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.metric-chart svg {
+  display: block;
+}
+
+.metric-chart text {
+  dominant-baseline: central;
+  font-size: 12px;
+}
+
+.metric-chart .hit {
+  fill: transparent;
+}
+
+.metric-chart .bar {
+  transition: opacity 0.15s;
+}
+
+.metric-chart .bar {
+  fill: var(--chart-bar);
+}
+
+.bar-stop-start {
+  stop-color: var(--chart-bar-best);
+}
+
+.bar-stop-end {
+  stop-color: var(--chart-bar-best-end);
+}
+
+.metric-chart .dim .bar {
+  opacity: 0.35;
+}
+
+.g-baseline {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.bar-label {
+  fill: var(--text-secondary);
+  text-anchor: end;
+}
+
+.bar-value {
+  fill: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-label.best,
+.bar-value.best {
+  fill: var(--text-primary);
+  font-weight: 700;
+}
+
+.metric-hover {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.gantt-legend.compact {
+  margin-top: 0.5rem;
+}
+
+/* ------------------------------------------------------------ guia dos algoritmos */
+.guide {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.guide-nav {
+  position: sticky;
+  top: 6.5rem;
+  border-radius: 0.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  padding: 0.5rem 0;
+}
+
+.guide-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guide-content .slds-card__body {
+  padding-top: 0.5rem;
+  padding-bottom: 1rem;
+}
+
+.guide-source {
+  margin-top: 2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+}
+
+.md {
+  max-width: 50rem;
+}
+
+.md h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.md h3 {
+  font-size: 1.125rem;
+  margin-top: 1.75rem;
+}
+
+.md .sim-table-wrap {
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.25rem;
+}
+
+.md-code,
+.md :not(pre) > code {
+  font-family: Consolas, Menlo, Monaco, Courier, monospace;
+  font-size: 0.8125rem;
+}
+
+.md-code {
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  background: var(--bg-surface-sunken);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.md :not(pre) > code {
+  padding: 1px 4px;
+  border-radius: 0.125rem;
+  background: var(--status-neutral-bg);
+}
+
+/* ============================================================ acabamento do Figma sobre o SLDS
+ * Os componentes continuam sendo os do Lightning; aqui só trocamos superfície,
+ * borda, raio, sombra e tipografia pelos tokens (claro e escuro). */
+
+html,
+body,
+.slds-scope,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+body {
+  font: var(--text-body);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* textos do SLDS */
+.slds-text-longform,
+.slds-form-element__label,
+.slds-form-element__legend,
+.slds-card__header-title,
+.slds-page-header__title,
+.slds-text-heading_small,
+.slds-text-heading_medium,
+.slds-context-bar__label-action,
+.slds-context-bar__app-name,
+.slds-nav-vertical__action {
+  color: var(--text-primary);
+}
+
+.slds-text-color_weak,
+.slds-page-header__name-meta,
+.slds-text-title_caps,
+.slds-nav-vertical__title,
+.slds-form-element__help,
+.slds-checkbox_toggle .slds-checkbox_on,
+.slds-checkbox_toggle .slds-checkbox_off {
+  color: var(--text-secondary);
+}
+
+/* cards: brancos (ou camada escura), sem borda, raio de 10px */
+.slds-card,
+.slds-page-header,
+.slds-box {
+  background: var(--bg-surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+}
+
+.slds-card__header {
+  padding: var(--card-padding) var(--card-padding) 0;
+  margin-bottom: var(--space-4);
+}
+
+.slds-card__body_inner {
+  padding: 0 var(--card-padding);
+}
+
+.slds-card__body {
+  margin-bottom: var(--card-padding);
+}
+
+.slds-card__header-title,
+.sim-card-title {
+  font: var(--text-card-title);
+}
+
+.slds-page-header {
+  padding: var(--space-5) var(--card-padding);
+}
+
+.slds-page-header__title {
+  font: var(--text-page-title);
+}
+
+/* ícones "standard" do Lightning com o raio do Figma */
+.slds-icon_container[class*="slds-icon-standard-"] {
+  --slds-c-icon-color-background: var(--accent-soft);
+  --slds-c-icon-color-foreground-default: var(--accent-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--accent-soft);
+}
+
+.slds-icon_container[class*="slds-icon-standard-"] .slds-icon {
+  fill: var(--accent-primary);
+}
+
+/* cabeçalho global e barra do app: superfície lisa, item ativo em destaque suave */
+.sim-global-header {
+  background: var(--bg-surface);
+  box-shadow: none;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.slds-context-bar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  height: 3rem;
+}
+
+.slds-context-bar__secondary .slds-grid {
+  gap: var(--space-1);
+  align-items: center;
+  height: 100%;
+}
+
+.slds-context-bar__item,
+.slds-context-bar__item:not(.slds-no-hover):hover,
+.slds-context-bar__item.slds-is-active {
+  background: none;
+  border: 0;
+}
+
+.slds-context-bar__item.slds-is-active::before,
+.slds-context-bar__item:not(.slds-no-hover):hover::after {
+  display: none;
+}
+
+.sim-nav-button {
+  padding: 0 var(--space-4);
+  height: 2.25rem;
+  border-radius: var(--radius-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.slds-context-bar__item:not(.slds-no-hover) .sim-nav-button:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.slds-context-bar__item.slds-is-active .sim-nav-button {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+.slds-context-bar__app-name {
+  font-weight: 700;
+}
+
+/* botões */
+.slds-button {
+  border-radius: var(--radius-xs);
+  font-weight: 500;
+}
+
+.slds-button:focus,
+.slds-input:focus,
+.slds-select:focus {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.slds-button_brand,
+.slds-button_icon-brand {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--on-accent);
+}
+
+.slds-button_brand:hover,
+.slds-button_icon-brand:hover {
+  background-color: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+  color: var(--on-accent);
+}
+
+.slds-button_neutral,
+.slds-button_icon-border-filled {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--accent-primary);
+}
+
+.slds-button_neutral:hover,
+.slds-button_icon-border-filled:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.slds-button_neutral:disabled,
+.slds-button_icon-border-filled:disabled {
+  background-color: var(--bg-surface);
+  color: var(--text-disabled);
+}
+
+.slds-button:not(.slds-button_brand):not(.slds-button_neutral):not(.slds-button_icon-brand) {
+  color: var(--accent-primary);
+}
+
+.slds-button:disabled .slds-button__icon {
+  fill: var(--text-disabled);
+}
+
+/* campos */
+.slds-input,
+.slds-select {
+  background-color: var(--bg-surface);
+  border-color: var(--border-input);
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+  font: var(--text-body);
+}
+
+.slds-input:hover,
+.slds-select:hover {
+  border-color: var(--text-muted);
+}
+
+.slds-select_container::before {
+  border-top-color: var(--text-secondary);
+}
+
+.slds-select_container::after {
+  border-bottom-color: var(--text-secondary);
+}
+
+/* grupo de botões de rádio e toggle */
+.slds-radio_button-group {
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+}
+
+.slds-radio_button-group .slds-radio_button__label {
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.slds-radio_button + .slds-radio_button {
+  border-left-color: var(--border-subtle);
+}
+
+.slds-radio_button [type="radio"]:checked + .slds-radio_button__label,
+.slds-radio_button [type="radio"]:checked + .slds-radio_button__label:hover {
+  background-color: var(--accent-primary);
+  color: var(--on-accent);
+}
+
+.slds-checkbox_toggle .slds-checkbox_faux {
+  background-color: var(--border-strong);
+  border-color: transparent;
+}
+
+.slds-checkbox_toggle [type="checkbox"]:checked + .slds-checkbox_faux_container .slds-checkbox_faux,
+.slds-checkbox_toggle [type="checkbox"]:checked + .slds-checkbox_faux {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+/* badges: preenchidas e com raio de 8px, como no Figma */
+.slds-badge {
+  border-radius: var(--radius-md);
+  padding: 0.25rem 0.625rem;
+  font: 500 0.75rem/1.2 var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.slds-badge:not([class*="slds-theme_"]):not(.slds-badge_lightest):not(.slds-badge_inverse) {
+  background-color: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+}
+
+.slds-badge_lightest {
+  background-color: var(--bg-surface-sunken);
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.slds-badge.slds-theme_success {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+
+.slds-badge.slds-theme_warning {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+}
+
+.slds-badge.slds-theme_error {
+  background-color: var(--status-error-bg);
+  color: var(--status-error-text);
+}
+
+.slds-badge.slds-theme_info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+
+/* tabelas: sem grade, cabeçalho discreto e linhas alternadas arredondadas */
+.slds-table,
+.slds-table_bordered {
+  background: transparent;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: var(--text-small);
+}
+
+.slds-table th,
+.slds-table td,
+.slds-table_bordered tbody td,
+.slds-table_bordered tbody th,
+.slds-table_bordered thead th {
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.slds-table thead th {
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.slds-table tbody th,
+.slds-table tbody td {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+.slds-table_striped tbody tr:nth-of-type(even) > td,
+.slds-table_striped tbody tr:nth-of-type(even) > th {
+  background: var(--bg-surface-sunken);
+}
+
+.slds-table_striped tbody tr:nth-of-type(even) > :first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.slds-table_striped tbody tr:nth-of-type(even) > :last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.slds-table tbody tr:hover > td,
+.slds-table tbody tr:hover > th {
+  background: var(--bg-surface-hover);
+}
+
+.slds-table tfoot th,
+.slds-table tfoot td {
+  color: var(--text-primary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sim-table-wrap {
+  padding: 0 var(--space-3);
+}
+
+/* navegação vertical, pílulas, barras de progresso, controle deslizante */
+.slds-nav-vertical__item:hover::before,
+.slds-nav-vertical_shade .slds-nav-vertical__item:hover::before {
+  background: var(--bg-surface-hover);
+}
+
+.slds-nav-vertical_shade .slds-is-active::before,
+.slds-nav-vertical__item.slds-is-active::before {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+.slds-nav-vertical__item.slds-is-active .slds-nav-vertical__action {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+.slds-pill {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.slds-progress-bar {
+  background: var(--bg-surface-sunken);
+}
+
+.slds-slider__range::-webkit-slider-runnable-track {
+  background: var(--border-subtle);
+}
+
+.slds-slider__range::-moz-range-track {
+  background: var(--border-subtle);
+}
+
+.slds-illustration h3,
+.slds-illustration p {
+  color: var(--text-primary);
+}
+
+.slds-popover_tooltip {
+  background: var(--chart-tooltip-bg);
+  color: var(--chart-tooltip-text);
+  border-radius: var(--radius-md);
+}
+
+.slds-popover_tooltip .slds-popover__body {
+  color: var(--chart-tooltip-text);
+}
+
+/* ============================================================ lúdico
+ * Movimento com propósito: o que entra cresce, o que muda desliza, a CPU
+ * mostra o que está fazendo. Tudo some com prefers-reduced-motion. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@keyframes ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes snooze {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -14px) scale(1.1);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, -20px) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), 260px) rotate(var(--spin));
+  }
+}
+
+@keyframes brand-run {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.55);
+  }
+}
+
+.page-body {
+  animation: rise 0.35s ease-out;
+}
+
+.stack > * {
+  animation: rise 0.4s ease-out backwards;
+}
+
+.stack > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.stack > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.stack > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.stack > :nth-child(n + 5) {
+  animation-delay: 240ms;
+}
+
+.brand-mark span {
+  transform-origin: left;
+  animation: brand-run 3.2s ease-in-out infinite;
+}
+
+.brand-mark span:nth-child(2) {
+  animation-delay: -1s;
+}
+
+.brand-mark span:nth-child(3) {
+  animation-delay: -2s;
+}
+
+.slds-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Gantt: trechos crescem em ordem de tempo; a parte revelada e o cursor deslizam */
+.g-seg.grow {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: grow-x 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.1) backwards;
+}
+
+.g-seg .reveal {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform var(--tick, 0.28s) linear;
+}
+
+/* a transição nunca dura mais que um passo da reprodução (--tick no App) */
+.g-cursor-g {
+  transition: transform var(--tick, 0.28s) linear;
+}
+
+.gantt-stage {
+  position: relative;
+}
+
+.row-pop {
+  animation: slide-in 0.3s ease-out;
+}
+
+.cpu-banner {
+  animation: pop 0.35s ease-out;
+}
+
+.cpu-pulse {
+  position: relative;
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0 0.125rem;
+  border-radius: 50%;
+}
+
+.cpu-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: ping 1.2s ease-out infinite;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+.pop {
+  animation: pop 0.5s ease-out;
+}
+
+.zzz {
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.zzz span {
+  position: absolute;
+  left: 2px;
+  bottom: 0;
+  font-size: 0.875rem;
+  animation: snooze 2.4s ease-in-out infinite;
+}
+
+.zzz span:nth-child(2) {
+  animation-delay: 0.8s;
+  font-size: 0.8rem;
+}
+
+.zzz span:nth-child(3) {
+  animation-delay: 1.6s;
+  font-size: 0.7rem;
+}
+
+.ready-queue li {
+  animation: pop 0.3s ease-out;
+}
+
+.proc-status .status-executando .process-dot {
+  animation: pop 0.6s ease-out infinite alternate;
+}
+
+.event-in {
+  animation: slide-in 0.25s ease-out;
+}
+
+.stat-tile {
+  animation: rise 0.4s ease-out backwards;
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.stat-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+}
+
+.sim-finish {
+  animation: pop 0.45s ease-out;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: 0;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: fall 1.6s ease-in forwards;
+}
+
+.sim-illustration {
+  animation: float 3.5s ease-in-out infinite;
+}
+
+.metric-chart .bar,
+.strips rect {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: grow-x 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+.metric-chart g:nth-of-type(2) .bar {
+  animation-delay: 40ms;
+}
+
+.metric-chart g:nth-of-type(3) .bar {
+  animation-delay: 80ms;
+}
+
+.metric-chart g:nth-of-type(4) .bar {
+  animation-delay: 120ms;
+}
+
+.metric-chart g:nth-of-type(5) .bar {
+  animation-delay: 160ms;
+}
+
+.metric-chart g:nth-of-type(6) .bar {
+  animation-delay: 200ms;
+}
+
+.metric-chart g:nth-of-type(7) .bar {
+  animation-delay: 240ms;
+}
+
+.guide-content {
+  animation: rise 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

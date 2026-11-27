@@ -3,17 +3,20 @@ ifneq ($(strip $(MSYSTEM)$(MINGW_PREFIX)),)
 BUILD_DIR = build/mingw
 CMAKE_BUILD_FLAGS =
 SIMSO_BIN = $(BUILD_DIR)/simso.exe
+SERVER_BIN = $(BUILD_DIR)/server.exe
 TESTS_BIN = $(BUILD_DIR)/simso_tests.exe
 else
 BUILD_DIR = build/msvc
 CMAKE_BUILD_FLAGS = --config Release
 SIMSO_BIN = $(firstword $(wildcard $(BUILD_DIR)/Release/simso.exe $(BUILD_DIR)/simso.exe) $(BUILD_DIR)/Release/simso.exe)
 TESTS_BIN = $(firstword $(wildcard $(BUILD_DIR)/Release/simso_tests.exe $(BUILD_DIR)/simso_tests.exe) $(BUILD_DIR)/Release/simso_tests.exe)
+SERVER_BIN = $(firstword $(wildcard $(BUILD_DIR)/Release/server.exe $(BUILD_DIR)/server.exe) $(BUILD_DIR)/Release/server.exe)
 endif
 else
 BUILD_DIR = build/linux
 CMAKE_BUILD_FLAGS = -j
 SIMSO_BIN = $(BUILD_DIR)/simso
+SERVER_BIN = $(BUILD_DIR)/server
 TESTS_BIN = $(BUILD_DIR)/simso_tests
 endif
 
@@ -29,6 +32,10 @@ test: compile
 casos: compile
 	sh ../scripts/comparar_todos.sh $(SIMSO_BIN)
 
+# servidor da interface web em http://127.0.0.1:8080
+run: compile
+	$(SERVER_BIN)
+
 all:
 	$(MAKE) compile
 	$(MAKE) test
@@ -36,4 +43,4 @@ all:
 clean:
 	cmake -E rm -rf build
 
-.PHONY: compile test casos all clean
+.PHONY: compile test casos run all clean

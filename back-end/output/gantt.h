@@ -13,7 +13,7 @@ namespace gantt {
 //   Pn = execução, Pn! = execução depois do deadline, S = sobrecarga, - = ociosa
 std::string to_text(const simulation_result &r);
 
-// desenha o Gantt: verde = execução, vermelho = sobrecarga,
+// desenha o Gantt: verde = execução, vermelho listrado = sobrecarga,
 // cinza = execução após o deadline, linha tracejada = deadline absoluto
 void draw(const simulation_result &r, const metrics_report &m, Canvas &c);
 

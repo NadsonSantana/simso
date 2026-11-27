@@ -10,20 +10,22 @@ namespace gantt {
 
 namespace {
 
-// paleta: as três cores de estado seguem o enunciado
+// mesmas cores do tema claro da interface web (front-end/src/styles/tokens.css):
+// neutros em ardósia fria, estados do Gantt validados para daltonismo
 const color BG{255, 255, 255};
-const color INK{22, 33, 42};
-const color INK2{84, 98, 110};
-const color GRID{228, 233, 238};
-const color ROW{246, 248, 250};
-const color RUN_C{47, 154, 90};    // verde: execução
-const color LATE_C{150, 158, 165}; // cinza: estouro de deadline
-const color OVH_C{207, 67, 57};    // vermelho: sobrecarga de contexto
-const color IDLE_C{236, 239, 242};
-const color IDLE_EDGE{196, 204, 212};
-const color DISK_BG{251, 236, 208};
-const color DISK_FG{196, 132, 36};
-const color FAULT_C{176, 104, 16};
+const color INK{24, 31, 39};       // --neutral-900
+const color INK2{85, 95, 107};     // --neutral-600 (6,5:1 sobre branco)
+const color GRID{226, 231, 236};   // --neutral-200
+const color ROW{249, 250, 252};    // --neutral-50
+const color RUN_C{4, 117, 84};     // verde: execução (#047554, 5,7:1)
+const color LATE_C{107, 116, 128}; // cinza: estouro de deadline (#6b7480, 4,7:1)
+const color OVH_C{206, 71, 20};    // vermelho: sobrecarga (#ce4714, 4,6:1)
+const color OVH_STRIPE{226, 145, 114}; // listras da sobrecarga (codificação secundária)
+const color IDLE_C{240, 243, 246}; // --neutral-100
+const color IDLE_EDGE{140, 148, 159}; // --neutral-400 (3,1:1)
+const color DISK_BG{251, 245, 223};
+const color DISK_FG{172, 144, 8};  // mostarda: espera pelo disco (#ac9008)
+const color FAULT_C{141, 84, 6};   // --amber-700
 const color WHITE{255, 255, 255};
 
 const double PAD = 20;
@@ -153,7 +155,7 @@ void draw(const simulation_result &r, const metrics_report &m, Canvas &c) {
     if (s.kind == slot_kind::RUN) {
       c.rect(g.x(s.start), y, (s.end - s.start) * g.unit, ROW_H - 6, s.late ? LATE_C : RUN_C);
     } else if (s.kind == slot_kind::OVERHEAD) {
-      c.rect(g.x(s.start), y, (s.end - s.start) * g.unit, ROW_H - 6, OVH_C);
+      c.hatch(g.x(s.start), y, (s.end - s.start) * g.unit, ROW_H - 6, OVH_C, OVH_STRIPE);
     }
   }
 
@@ -192,7 +194,7 @@ void draw(const simulation_result &r, const metrics_report &m, Canvas &c) {
         c.text(x + w / 2, cy + ROW_H / 2, id, WHITE, 11, text_anchor::MIDDLE, true);
       }
     } else if (s.kind == slot_kind::OVERHEAD) {
-      c.rect(x, cy, w, ROW_H, OVH_C);
+      c.hatch(x, cy, w, ROW_H, OVH_C, OVH_STRIPE);
     } else if (s.kind == slot_kind::IDLE) {
       c.rect(x, cy, w, ROW_H, IDLE_C);
       c.outline(x, cy, w, ROW_H, IDLE_EDGE);
@@ -208,7 +210,9 @@ void draw(const simulation_result &r, const metrics_report &m, Canvas &c) {
   };
   swatch(RUN_C, "execução");
   swatch(LATE_C, "estouro de deadline");
-  swatch(OVH_C, "sobrecarga de contexto");
+  c.hatch(lx, ly - 5, 16, 10, OVH_C, OVH_STRIPE);
+  c.text(lx + 22, ly, "sobrecarga de contexto", INK2, 11, text_anchor::START, false);
+  lx += 22 + c.text_width("sobrecarga de contexto", 11) + 18;
   c.rect(lx, ly - 5, 16, 10, IDLE_C);
   c.outline(lx, ly - 5, 16, 10, IDLE_EDGE);
   c.text(lx + 22, ly, "CPU ociosa", INK2, 11, text_anchor::START, false);
