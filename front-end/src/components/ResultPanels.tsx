@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { processColorVar } from "../lib/colors";
 import type { Snapshot } from "../lib/timeline";
 import type { EventType, SimResult } from "../lib/types";
-import { CountUp, ProcessChip } from "./playful";
+import { CountUp, CpuCharacter, ProcessChip, type CpuMood } from "./playful";
 import { Badge, Card, Icon, IconButton, ProgressBar, Select, type BadgeVariant } from "./slds";
 
 const SPEEDS = [
@@ -74,79 +74,103 @@ const STATUS: Record<string, { label: string; variant: BadgeVariant; icon: strin
   terminado: { label: "Terminado", variant: "default", icon: "check" },
 };
 
-export function CpuStatus({ snap }: { snap: Snapshot }) {
+// a CPU do palco: personagem, relógio, o que ela está fazendo e a fila de prontos
+export function CpuStage({ snap, misses, total }: { snap: Snapshot; misses: number; total: number }) {
   const indexOf = (id: string | null) => snap.processes.findIndex((p) => p.id === id);
   const running = snap.processes.find((p) => p.id === snap.running);
 
-  let banner;
+  let mood: CpuMood;
+  let label: string;
+  let detail: string;
   if (snap.cpu === "execucao") {
-    banner = (
-      <div className={`cpu-banner ${snap.late ? "cpu-late" : "cpu-success"}`} key={`run-${snap.running}`}>
-        <span className="cpu-pulse" style={{ background: processColorVar(indexOf(snap.running)) }} aria-hidden="true" />
-        <div>
-          <strong>{snap.running} está na CPU</strong>
-          <span>
-            {snap.late ? "já passou do deadline · " : ""}
-            {running ? `${running.executed} de ${running.executed + running.remaining} u.t. executadas` : ""}
-          </span>
-        </div>
-      </div>
-    );
+    mood = snap.late ? "atrasada" : "executando";
+    label = `Executando ${snap.running}`;
+    detail = snap.late
+      ? "Já passou do deadline: o trecho fica cinza."
+      : running
+        ? `${running.executed} de ${running.executed + running.remaining} u.t. feitas.`
+        : "";
   } else if (snap.cpu === "sobrecarga") {
-    banner = (
-      <div className="cpu-banner cpu-error" key="ovh">
-        <Icon name="sync" className="spin" />
-        <div>
-          <strong>Trocando o contexto para {snap.running}…</strong>
-          <span>sobrecarga: a CPU não executa ninguém</span>
-        </div>
-      </div>
-    );
+    mood = "trocando";
+    label = "Trocando de contexto";
+    detail = `Sobrecarga antes de ${snap.running} entrar.`;
   } else if (snap.cpu === "ociosa") {
-    banner = (
-      <div className="cpu-banner cpu-idle" key="idle">
-        <span className="zzz" aria-hidden="true">
-          <span>z</span>
-          <span>z</span>
-          <span>z</span>
-        </span>
-        <div>
-          <strong>CPU cochilando</strong>
-          <span>ninguém pronto; o relógio avança até a próxima chegada</span>
-        </div>
-      </div>
-    );
+    mood = "ociosa";
+    label = "Ociosa";
+    detail = "Ninguém pronto. A CPU cochila.";
   } else {
-    banner = (
-      <div className="cpu-banner cpu-done" key="done">
-        <Icon name="success" className="pop" />
-        <div>
-          <strong>Todos os processos terminaram</strong>
-          <span>arraste o controle ou aperte play para rever</span>
-        </div>
-      </div>
-    );
+    mood = misses ? "fim-atraso" : "fim";
+    label = "Fim!";
+    detail = misses ? `${misses} de ${total} deadlines estouraram.` : "Todos os deadlines cumpridos.";
   }
 
   return (
-    <Card icon="work_queue" title="Estado no instante" description={`t = ${snap.t}`}>
-      {banner}
+    <div className="cpu-box">
+      <CpuCharacter mood={mood} />
+      <div className="cpu-text">
+        <div className="cpu-clock">
+          t =<b>{snap.t}</b>
+        </div>
+        <div className="cpu-label">{label}</div>
+        <div className="cpu-detail">{detail}</div>
+      </div>
+      <div className="queue-lane">
+        <span className="queue-title">Fila de prontos</span>
+        {snap.ready.length === 0 ? (
+          <span className="queue-empty">vazia</span>
+        ) : (
+          <ol className="queue" aria-label="Fila de prontos, na ordem de escolha">
+            {snap.ready.map((id) => (
+              <li key={id} className="queue-token">
+                <ProcessChip id={id} index={indexOf(id)} />
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </div>
+  );
+}
 
-      <h3 className="slds-text-title_caps subheading">Fila de prontos</h3>
-      {snap.ready.length === 0 ? (
-        <p className="slds-text-color_weak">Vazia.</p>
-      ) : (
-        <ol className="ready-queue" aria-label="Fila de prontos, na ordem de escolha">
-          {snap.ready.map((id, i) => (
-            <li key={id} className="slds-pill">
-              <span className="ready-pos">{i + 1}</span>
-              <ProcessChip id={id} index={indexOf(id)} />
-            </li>
-          ))}
-        </ol>
-      )}
+const SAY: Partial<Record<EventType, (p: string) => string>> = {
+  CHEGADA: (p) => `${p} chegou`,
+  DESPACHO: (p) => `${p} recebeu a CPU`,
+  PREEMPCAO: (p) => `${p} foi interrompido`,
+  TERMINO: (p) => `${p} terminou`,
+  ESTOURO: (p) => `${p} estourou o deadline`,
+  PAGE_FAULT: (p) => `${p} sofreu page fault`,
+  PAGINA_OK: (p) => `a página de ${p} chegou`,
+  OCIOSA: () => "a CPU ficou ociosa",
+};
 
-      <h3 className="slds-text-title_caps subheading">Processos</h3>
+// uma linha em português sobre o que acontece no instante atual
+export function StepCaption({ snap }: { snap: Snapshot }) {
+  const now = snap.events.filter((e) => e.t === snap.t);
+  let text: string;
+  if (now.length > 0) {
+    const parts = now.map((e) => (SAY[e.tipo] ?? (() => e.tipo.toLowerCase()))(e.processo ?? ""));
+    text = parts.join(" · ");
+    text = text.charAt(0).toUpperCase() + text.slice(1) + ".";
+  } else if (snap.cpu === "sobrecarga") {
+    text = "Sobrecarga de contexto em andamento.";
+  } else if (snap.cpu === "execucao") {
+    text = `${snap.running} continua executando.`;
+  } else if (snap.cpu === "ociosa") {
+    text = "Nada acontece neste instante.";
+  } else {
+    text = "Simulação concluída.";
+  }
+  return (
+    <p className="step-caption" aria-live="polite">
+      <span className="step-t">t={snap.t}</span>
+      <span>{text}</span>
+    </p>
+  );
+}
+
+export function CpuStatus({ snap }: { snap: Snapshot }) {
+  return (
+    <Card icon="work_queue" title="Processos agora" description={`Estado de cada processo em t = ${snap.t}.`}>
       <ul className="proc-status">
         {snap.processes.map((p, i) => {
           const st = STATUS[p.status];

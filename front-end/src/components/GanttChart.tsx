@@ -31,6 +31,27 @@ function segmentTooltip(s: Segment): Omit<Tooltip, "x" | "y"> {
   return { title, lines: [who, `[${s.inicio}, ${s.fim}) · ${len} u.t.`] };
 }
 
+// trechos entre a chegada e o término em que o processo não executa, não carrega
+// contexto e não espera o disco: está na fila de prontos
+function waitingIntervals(r: SimResult, id: string, from: number, to: number): Array<[number, number]> {
+  const busy = [...r.gantt, ...r.bloqueios]
+    .filter((s) => s.processo === id && s.tipo !== "ociosa")
+    .map((s) => [s.inicio, s.fim] as [number, number])
+    .sort((a, b) => a[0] - b[0]);
+  const out: Array<[number, number]> = [];
+  let t = from;
+  for (const [a, b] of busy) {
+    if (a > t) {
+      out.push([t, Math.min(a, to)]);
+    }
+    t = Math.max(t, b);
+  }
+  if (t < to) {
+    out.push([t, to]);
+  }
+  return out.filter(([a, b]) => b > a);
+}
+
 // verde = execução, vermelho = sobrecarga, cinza = depois do deadline, tracejado = deadline
 export function GanttChart({
   result,
@@ -191,13 +212,27 @@ export function GanttChart({
             <text x={LABEL_W - 10} y={rowY(i) + ROW_H / 2} className="g-row-meta">
               p{p.prioridade} · d{p.deadline}
             </text>
+            {/* espera: tracejado vazio enquanto o processo está pronto, mas fora da CPU */}
+            {waitingIntervals(result, p.id, p.chegada, p.termino).map(([a, b]) => {
+              const end = Math.min(b, cursor);
+              return end > a ? (
+                <rect
+                  key={`w${a}`}
+                  x={x(a) + 1}
+                  y={rowY(i) + 9}
+                  width={Math.max(0, (end - a) * unit - 2)}
+                  height={ROW_H - 18}
+                  rx={3}
+                  className="g-wait"
+                >
+                  <title>{`${p.id} esperando [${a}, ${b})`}</title>
+                </rect>
+              ) : null;
+            })}
             {/* chegada */}
-            <path
-              d={`M${x(p.chegada)} ${rowY(i) + ROW_H + 1} l4 6 h-8 z`}
-              className="g-arrival"
-            >
+            <circle cx={x(p.chegada)} cy={rowY(i) + ROW_H / 2} r={4} className="g-arrival">
               <title>{`${p.id} chega em t=${p.chegada}`}</title>
-            </path>
+            </circle>
           </g>
         ))}
 
@@ -292,6 +327,9 @@ export function GanttLegend({ vm }: { vm: boolean }) {
       </li>
       <li>
         <span className="swatch-line" /> Deadline
+      </li>
+      <li>
+        <span className="swatch-wait" /> Esperando na fila
       </li>
       <li>
         <span className="swatch-arrival" /> Chegada

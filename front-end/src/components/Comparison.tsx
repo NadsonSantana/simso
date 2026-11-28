@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { algorithmByName } from "../lib/algorithms";
 import type { SimResult, Summary } from "../lib/types";
 import { Card, Icon } from "./slds";
@@ -85,20 +84,11 @@ const METRICS: Metric[] = [
   { key: "deadlines_perdidos", title: "Deadlines perdidos", unit: "", digits: 0 },
 ];
 
-const BAR_H = 16;
-const BAR_ROW = 26;
-const BAR_LABEL_W = 108;
-const BAR_W = 220;
-const VALUE_W = 56;
-
-// barras horizontais de uma métrica (série única: menor é melhor em todas)
+// placar de uma métrica: barras horizontais, o melhor valor em azul com o selo "melhor"
 function MetricBars({ metric, results }: { metric: Metric; results: SimResult[] }) {
-  const [hover, setHover] = useState<number | null>(null);
   const values = results.map((r) => r.resumo[metric.key]);
   const max = Math.max(...values, 0);
   const best = Math.min(...values);
-  const scale = max > 0 ? BAR_W / max : 0;
-  const height = results.length * BAR_ROW;
 
   return (
     <figure className="metric-chart">
@@ -106,52 +96,26 @@ function MetricBars({ metric, results }: { metric: Metric; results: SimResult[] 
         {metric.title}
         {metric.unit && <span className="text-subtle"> ({metric.unit})</span>}
       </figcaption>
-      <svg width={BAR_LABEL_W + BAR_W + VALUE_W} height={height} role="img" aria-label={`${metric.title} por algoritmo`}>
-        <defs>
-          <linearGradient id={`bar-best-${metric.key}`} x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0%" className="bar-stop-start" />
-            <stop offset="100%" className="bar-stop-end" />
-          </linearGradient>
-        </defs>
-        <line x1={BAR_LABEL_W} x2={BAR_LABEL_W} y1={0} y2={height} className="g-baseline" />
+      <ol className="score-bars" aria-label={`${metric.title} por algoritmo`}>
         {results.map((r, i) => {
           const v = values[i];
-          const w = v * scale;
-          const y = i * BAR_ROW + (BAR_ROW - BAR_H) / 2;
-          const rr = Math.min(4, w); // 4px arredondado só na ponta do dado
-          const path =
-            w > 0
-              ? `M${BAR_LABEL_W} ${y} h${w - rr} a${rr} ${rr} 0 0 1 ${rr} ${rr} v${BAR_H - 2 * rr} a${rr} ${rr} 0 0 1 ${-rr} ${rr} h${-(w - rr)} z`
-              : "";
           const isBest = v === best;
+          const name = algorithmByName(r.algoritmo)?.title ?? r.algoritmo;
+          const diff = isBest ? "melhor valor" : `${fmt(v - best, metric.digits)} acima do melhor`;
           return (
-            <g
-              key={r.algoritmo}
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover(null)}
-              className={hover !== null && hover !== i ? "dim" : ""}
-            >
-              <rect x={0} y={i * BAR_ROW} width={BAR_LABEL_W + BAR_W + VALUE_W} height={BAR_ROW} className="hit" />
-              <text x={BAR_LABEL_W - 8} y={y + BAR_H / 2} className={`bar-label ${isBest ? "best" : ""}`}>
-                {algorithmByName(r.algoritmo)?.title ?? r.algoritmo}
-              </text>
-              {path && (
-                <path d={path} className="bar" style={isBest ? { fill: `url(#bar-best-${metric.key})` } : undefined} />
-              )}
-              <text x={BAR_LABEL_W + w + 6} y={y + BAR_H / 2} className={`bar-value ${isBest ? "best" : ""}`}>
+            <li key={r.algoritmo} className={`score-row ${isBest ? "best" : ""}`} title={`${name}: ${fmt(v, metric.digits)} · ${diff}`}>
+              <span className="score-who">{name}</span>
+              <span className="score-track">
+                <span className="score-fill" style={{ width: `${max > 0 ? Math.max((v / max) * 100, v > 0 ? 2 : 0) : 0}%` }} />
+              </span>
+              <span className="score-val">
+                {isBest && <span className="best-pill">melhor</span>}
                 {fmt(v, metric.digits)}
-              </text>
-            </g>
+              </span>
+            </li>
           );
         })}
-      </svg>
-      {hover !== null && (
-        <p className="metric-hover" role="status">
-          <strong>{algorithmByName(results[hover].algoritmo)?.title}</strong>: {fmt(values[hover], metric.digits)}
-          {metric.unit && ` ${metric.unit}`}
-          {values[hover] === best ? " · melhor valor" : ` · ${fmt(values[hover] - best, metric.digits)} acima do melhor`}
-        </p>
-      )}
+      </ol>
     </figure>
   );
 }

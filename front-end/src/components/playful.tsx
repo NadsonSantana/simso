@@ -73,6 +73,80 @@ export function ProcessChip({ id, index, size = "md" }: { id: string; index: num
   );
 }
 
+// ---------------------------------------------------------------- CPU com cara
+
+export type CpuMood = "pronta" | "executando" | "atrasada" | "trocando" | "ociosa" | "fim" | "fim-atraso";
+
+// rostos desenhados no "chip": sorri executando, fica tonta na troca, cochila ociosa
+const FACES: Record<CpuMood, ReactNode> = {
+  pronta: (
+    <>
+      <circle cx="51" cy="60" r="4.5" stroke="none" />
+      <circle cx="81" cy="60" r="4.5" stroke="none" />
+      <path d="M58 80h16" fill="none" />
+    </>
+  ),
+  executando: (
+    <>
+      <circle cx="51" cy="60" r="4.5" stroke="none" />
+      <circle cx="81" cy="60" r="4.5" stroke="none" />
+      <path d="M54 78q12 10 24 0" fill="none" />
+    </>
+  ),
+  atrasada: (
+    <>
+      <circle cx="51" cy="60" r="4.5" stroke="none" />
+      <circle cx="81" cy="60" r="4.5" stroke="none" />
+      <path d="M44 50l12 4M88 50l-12 4" fill="none" />
+      <path d="M56 84q10-7 20 0" fill="none" />
+    </>
+  ),
+  trocando: (
+    <>
+      <path d="M46 56l10 8M56 56l-10 8M76 56l10 8M86 56l-10 8" fill="none" />
+      <circle cx="66" cy="82" r="5" fill="none" />
+    </>
+  ),
+  ociosa: (
+    <>
+      <path d="M46 62h10M76 62h10" fill="none" />
+      <path d="M58 82q8 4 16 0" fill="none" />
+      <text x="92" y="44" fontSize="14" fontWeight="800" stroke="none" className="cpu-z">
+        z
+      </text>
+    </>
+  ),
+  fim: (
+    <>
+      <path d="M45 62q6-7 12 0M75 62q6-7 12 0" fill="none" />
+      <path d="M52 76q14 14 28 0" fill="none" />
+    </>
+  ),
+  "fim-atraso": (
+    <>
+      <path d="M45 60h12M75 60h12" fill="none" />
+      <path d="M56 82h20" fill="none" />
+    </>
+  ),
+};
+
+export function CpuCharacter({ mood }: { mood: CpuMood }) {
+  return (
+    <div className={`cpu-character mood-${mood}`} aria-hidden="true">
+      <svg viewBox="0 0 132 132">
+        <path
+          className="cpu-pins"
+          d="M40 10v12M66 10v12M92 10v12M40 110v12M66 110v12M92 110v12M10 40h12M10 66h12M10 92h12M110 40h12M110 66h12M110 92h12"
+        />
+        <g className="cpu-chip">
+          <rect x="22" y="22" width="88" height="88" rx="18" className="cpu-body" />
+          <g className="cpu-face">{FACES[mood]}</g>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- ilustrações do SLDS
 
 const ILLUSTRATIONS = { tasks: tasksSvg, events: eventsSvg, assistant: assistantSvg };
