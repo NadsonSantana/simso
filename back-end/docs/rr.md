@@ -10,8 +10,7 @@ Implementado em `schedulers/rr.h` / `schedulers/rr.cc` (`algorithms::RR`).
   quem chega no mesmo instante em que o quantum acaba fica **na frente** de
   quem perdeu a CPU.
 - Se o quantum acaba e a fila está vazia, o processo ganha um novo quantum
-  **sem troca de contexto** (o repositório de referência cobrava sobrecarga
-  nesse caso).
+  **sem troca de contexto** e sem sobrecarga.
 
 ## Caso base (quantum=2)
 

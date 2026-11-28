@@ -6,7 +6,7 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 project(simso CXX)
 
-# C++20, como no trabalho-so-2026.1 (inicializadores designados, std::clamp, ranges...)
+# C++20 (inicializadores designados, std::clamp, ranges...)
 set(SIMSO_CXX_STANDARD 20 CACHE STRING "C++ standard used to build simso")
 set(CMAKE_CXX_STANDARD ${SIMSO_CXX_STANDARD})
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

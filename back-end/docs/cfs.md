@@ -20,8 +20,7 @@ Implementado em `schedulers/cfs.h` / `schedulers/cfs.cc` (`algorithms::CFS`).
 | 2 | 1.2500 | cresce mais rápido |
 | 3 | 1.5625 | cresce ainda mais rápido: recebe menos CPU |
 
-Potências de 1.25 = 5/4 são exatas em `double`, então não há erro acumulado
-(o repositório de referência usava `float`).
+Potências de 1.25 = 5/4 são exatas em `double`, então não há erro acumulado.
 
 Empate de `vruntime` **não** interrompe o processo atual; entre processos da
 fila, o desempate é por chegada.

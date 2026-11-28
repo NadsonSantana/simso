@@ -216,7 +216,7 @@ export default function App() {
           </span>
           <div>
             <strong>SimSO</strong>
-            <small>Sistemas Operacionais · 2026.1</small>
+            <small>Simulador de escalonamento</small>
           </div>
         </div>
         <nav className="sim-nav" aria-label="Principal">

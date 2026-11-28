@@ -4,13 +4,11 @@ Implementado em `internals/engine.h` / `internals/engine.cc`.
 
 ## 1. Ideia geral
 
-No `trabalho-so-2026.1`, cada algoritmo tinha o próprio laço de tempo e
-cobrava sobrecarga do seu jeito: o FIFO e o SJF nunca cobravam, o Round-Robin
-cobrava até quando o mesmo processo voltava para a CPU e a Prioridade só
-cobrava em preempção. Por isso as métricas de algoritmos diferentes não eram
+Se cada algoritmo tivesse o próprio laço de tempo, cada um cobraria a
+sobrecarga do seu jeito e as métricas de algoritmos diferentes não seriam
 comparáveis.
 
-Aqui existe **um único motor**. Ele controla o relógio, as chegadas, a CPU
+Por isso existe **um único motor**. Ele controla o relógio, as chegadas, a CPU
 ociosa, a sobrecarga de contexto e a memória virtual. A política
 (`schedulers/`) só responde a duas perguntas:
 

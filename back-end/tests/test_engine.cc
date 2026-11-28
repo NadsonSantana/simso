@@ -30,7 +30,7 @@ TEST_CASE("CPU ociosa: o relógio avança até a próxima chegada") {
 }
 
 TEST_CASE("Processo que chega depois de t=0 e executa uma unidade") {
-  // regressão do repositório de referência: término calculado como 0
+  // regressão: o término não pode sair como 0
   simulation_result r = simulate(make_payload(R"({
     "processos": [{"id": "A", "chegada": 3, "execucao": 1, "deadline": 4, "prioridade": 1}]
   })"),
