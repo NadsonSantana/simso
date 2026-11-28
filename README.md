@@ -2,8 +2,8 @@
 
 Trabalho de Sistemas Operacionais. O simulador executa 7 algoritmos de
 escalonamento numa CPU single-core, desenha o Gantt e calcula as métricas
-pedidas no enunciado. A estrutura segue o `trabalho-so-2026.1`: C++20, CMake,
-um par `.h/.cc` por algoritmo e um documento por algoritmo em `back-end/docs/`.
+pedidas no enunciado. O back-end é C++20 com CMake, com um par `.h/.cc` por
+algoritmo e um documento por algoritmo em `back-end/docs/`.
 
 | Algoritmo | `--alg` | Tipo |
 |-----------|---------|------|
@@ -75,28 +75,28 @@ comparativa no final.
 
 ## 🌐 Interface web
 
-Interface em React + Vite no estilo do **Salesforce Lightning Design System**
-(SLDS 1): o CSS, os ícones e as ilustrações oficiais vêm do pacote
-`@salesforce-ux/design-system`, e os componentes React em
-`front-end/src/components/slds.tsx` montam o markup `slds-*` documentado em
-https://v1.lightningdesignsystem.com (cabeçalho global, barra de navegação do
-app, page header, cards com ícones "standard", botões, badges, campos,
-toggle, grupo de botões de rádio, tabelas e navegação vertical).
+Interface em React + Vite. Os componentes de formulário, cards, tabelas e
+navegação vertical são os do **Salesforce Lightning Design System** (SLDS 1,
+pacote `@salesforce-ux/design-system`, montados em
+`front-end/src/components/slds.tsx`); por cima deles, a camada lúdica de
+`front-end/src/styles/stage.css` dá a cara do sistema: fundo pontilhado, títulos
+em Bricolage Grotesque, números em JetBrains Mono, texto em DM Sans e botões em
+forma de ficha que afundam ao clicar.
 
 | Página | O que faz |
 |--------|-----------|
-| Simulador | edita processos e parâmetros, mostra o Gantt com reprodução passo a passo, o estado da CPU e da fila de prontos em cada instante, o log de eventos, os indicadores e a tabela final |
-| Comparativo | roda os 7 algoritmos com a mesma entrada: linha do tempo da CPU de cada um, gráficos por métrica e tabela comparativa |
-| Algoritmos | mostra a documentação de `back-end/docs/` |
+| Simulador | edita processos e parâmetros; no **palco**, os 7 algoritmos ficam em fichas, a CPU aparece como personagem (sorri executando, fica tonta na troca de contexto, cochila ociosa, franze a testa depois do deadline) ao lado do relógio e da fila de prontos, e o Gantt toca passo a passo com a espera tracejada, a chegada de cada processo e uma legenda do que acontece em cada instante; abaixo, o estado de cada processo, o log de eventos, os indicadores e a tabela final |
+| Comparativo | roda os 7 algoritmos com a mesma entrada: linha do tempo da CPU de cada um, um placar de barras por métrica (o melhor valor em azul, com o selo "melhor") e tabela comparativa |
+| Algoritmos | **Elenco e motor**: uma carta virável por algoritmo, com o Gantt do caso base, o lema, a regra e os números, e a roda do laço do motor (clique numa estação para ler o passo); na página do **Fuzzy**, um laboratório com controles de folga, restante, prioridade e espera que recalcula a urgência com as mesmas 13 regras de `schedulers/fuzzy.cc`; e a documentação de `back-end/docs/` |
 
-O acabamento visual (superfícies, raios, sombra, tipografia DM Sans, indicadores
-com ícone em círculo, tabelas com linhas alternadas arredondadas) segue o
+Superfícies, raios e sombras seguem o
 ["Free Admin Dashboard"](https://www.figma.com/community/file/1391324549467752410/free-admin-dashboard)
-de Ali, licenciado em CC BY 4.0; a cor de destaque continua sendo o azul do
-Lightning. Todos os valores ficam em `front-end/src/styles/tokens.css` como
-tokens semânticos (`--bg-canvas`, `--bg-surface`, `--text-primary`,
-`--accent-primary`, `--chart-*`, `--status-*`...), com contraste WCAG AA
-conferido nos dois temas.
+de Ali, licenciado em CC BY 4.0; a cor de destaque é o azul do Lightning.
+Todos os valores ficam em `front-end/src/styles/tokens.css` como tokens
+semânticos (`--bg-canvas`, `--bg-surface`, `--text-primary`, `--accent-primary`,
+`--chart-*`, `--status-*`...), com contraste WCAG AA conferido nos dois temas.
+Os controles nativos (como a lista do campo "Entrada") seguem o tema por
+`color-scheme`.
 
 **Cores.** Neutros em ardósia fria (a mesma família nos dois temas) ocupam a
 maior parte da tela; a primária azul do Lightning fica reservada a ação (botões,
@@ -110,14 +110,14 @@ pelo disco têm listras, para não depender só da cor. Textos têm contraste
 `front-end/src/styles/tokens.css`; o Gantt em PNG/SVG da linha de comando usa
 as mesmas cores do tema claro.
 
-O tema (claro, escuro ou o do sistema) fica no alternador sol/lua/tela do
-cabeçalho, é lembrado entre visitas e começa seguindo o sistema operacional. Cada processo
-tem uma cor de identidade da paleta do SLDS, validada para daltonismo nos dois
-temas (sempre ao lado do ID); o Gantt cresce em ordem de tempo e o
-cursor desliza durante a reprodução; a CPU pulsa quando executa, gira na troca
-de contexto e "cochila" quando está ociosa; e o fim da reprodução sem nenhum
-deadline perdido ganha confete. Todas as animações são desligadas quando o
-sistema pede movimento reduzido.
+O tema (claro, escuro ou o do sistema) fica no alternador sol/lua/tela da
+barra do topo, é lembrado entre visitas e começa seguindo o sistema operacional.
+Cada processo tem uma cor de identidade, validada para daltonismo nos dois
+temas (sempre ao lado do ID); o Gantt cresce em ordem de tempo e o cursor
+desliza durante a reprodução; a CPU pulsa quando executa e balança na troca de
+contexto; e o fim da reprodução sem nenhum deadline perdido ganha confete. Todas
+as animações são desligadas quando o sistema pede movimento reduzido. Em telas
+estreitas o palco empilha, e tabelas e Gantt rolam dentro do próprio card.
 
 A simulação acontece no servidor C++ (`back-end/server.cc`, `POST /simulate`),
 o mesmo motor da linha de comando. A fila de prontos mostrada em cada instante
@@ -201,10 +201,12 @@ back-end/
   docs/                # engine.md e um documento por algoritmo
   tests/               # testes automáticos (doctest)
 front-end/
-  src/components/      # slds.tsx (componentes do Lightning) e as telas
+  src/components/      # slds.tsx (componentes do Lightning), as telas,
+                       # Cast.tsx (elenco e roda do motor), FuzzyLab.tsx
   src/lib/             # tipos, API, estado em cada instante, casos de exemplo
   src/styles/tokens.css  # tokens semânticos dos temas claro e escuro
   src/styles/app.css   # layout, acabamento do SLDS, Gantt e animações
+  src/styles/stage.css # camada lúdica: palco, CPU personagem, fichas, placar, elenco
 Dockerfile             # interface + servidor atrás do nginx
 ```
 
