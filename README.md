@@ -197,6 +197,7 @@ obrigatórios; `num_paginas` é opcional. Erros apontam o campo, por exemplo
 ```
 casos/                 # casos do enunciado: base, ociosidade, memória virtual, deadlines
 resultados/            # Gantt (SVG e texto) e métricas médias esperados, por caso e algoritmo
+relatorio/             # relatório em LaTeX (relatorio.tex, figuras/ e o PDF compilado)
 scripts/               # comparar_todos.sh (make casos) e gerar_esperados.py (make esperados)
 back-end/
   cli.cc               # programa simso

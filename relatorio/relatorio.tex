@@ -1,0 +1,295 @@
+% Relatório do trabalho de Sistemas Operacionais: SimSO.
+% Compilar: cd relatorio && pdflatex relatorio.tex (duas vezes) ou `make` nesta pasta.
+% As figuras saem do próprio simulador:
+%   simso --alg cfs   --input casos/caso_base.json      --gantt relatorio/figuras/gantt_cfs_base.png
+%   simso --alg fuzzy --input casos/caso_deadlines.json --gantt relatorio/figuras/gantt_fuzzy_deadlines.png
+%   simso --alg rr    --input casos/caso_vm.json        --gantt relatorio/figuras/gantt_rr_vm.png
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{SimSO --- Simulador de Escalonamento de Processos}\\[4pt]
+  \large Relatório do trabalho de Sistemas Operacionais}
+\author{Beatriz Oliveira \and João Vitor Peixoto \and Magno Macedo \and Nadson Santana}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{center}
+  \small Código: \url{https://github.com/NadsonSantana/simso} \quad·\quad
+  resultados esperados de todos os casos em \code{resultados/}
+\end{center}
+
+\section{Introdução}
+
+O SimSO simula o escalonamento de processos numa CPU de um núcleo e compara os
+7 algoritmos pedidos: FIFO, SJF, Round-Robin, Prioridades, EDF, CFS-Sim e um
+algoritmo autoral por lógica fuzzy. Ele desenha o Gantt com as cores do
+enunciado, calcula as métricas individuais e globais e inclui o bônus de
+memória virtual. Há duas formas de uso sobre o mesmo motor: a linha de comando
+\code{simso} (com a sintaxe sugerida no enunciado) e uma interface web que anima
+o Gantt passo a passo.
+
+\section{Design e decisões de implementação}
+
+\paragraph{Um único motor.} A decisão central é separar o motor das políticas.
+O motor (\code{internals/engine.cc}, C++20) controla o relógio, as chegadas, a
+CPU ociosa, a sobrecarga de contexto e a memória virtual; cada algoritmo só
+responde a duas perguntas: quem executa agora (\code{pick\_next}) e se o
+processo atual deve sair (\code{should\_preempt}). Assim, todos os algoritmos
+são medidos pelas mesmas regras e as métricas são comparáveis.
+
+O motor avança em tempo discreto, uma unidade de tempo (u.t.) por passo: admite
+as chegadas, pergunta à política se há preempção, escolhe o próximo processo
+(ou deixa a CPU ociosa até a próxima chegada), cobra a troca de contexto,
+confere a página na memória virtual e executa 1~u.t., marcando como estouro o
+que passa do deadline.
+
+\paragraph{Regras de sobrecarga.} A sobrecarga entra como CPU ociosa, como pede
+o enunciado, e é cobrada em toda troca entre processos diferentes, inclusive
+depois de um término ou de um page fault. Depois de um período ocioso não há
+troca nem sobrecarga. Uma sobrecarga iniciada vale para o processo já
+escolhido: quem chega no meio dela só disputa a CPU no passo seguinte. Empates
+são resolvidos por ordem de chegada e depois pela posição na entrada, então a
+mesma entrada sempre gera a mesma saída.
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabularx}{\linewidth}{lLL}
+    \toprule
+    Algoritmo & Critério de escolha & Preempção \\
+    \midrule
+    FIFO / FCFS & menor chegada & não \\
+    SJF & menor tempo restante & não \\
+    Round-Robin & fila circular, quantum fixo & ao fim do quantum, se há alguém esperando \\
+    Prioridades & menor número de prioridade (1 = maior) & prioridade estritamente maior \\
+    EDF & deadline absoluto mais próximo & deadline estritamente mais próximo \\
+    CFS-Sim & menor vruntime & vruntime estritamente menor \\
+    Fuzzy (autoral) & maior nota de urgência (0 a 1) & nota maior por uma margem (histerese) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Critério de cada algoritmo.}
+\end{table}
+
+\paragraph{CFS-Sim.} Segue o pseudocódigo do enunciado: na chegada,
+$\mathit{vruntime} = \mathit{tempo\_atual}$; a cada fatia $\Delta t$ executada,
+$\mathit{vruntime} \mathrel{+}= \Delta t \times 1{,}25^{(\mathit{prioridade}-1)}$;
+a CPU vai para o menor vruntime e há preempção quando outro processo tem
+vruntime menor. A fatia granular é o parâmetro \code{fatia\_cfs} (padrão 1). As
+potências de 1,25 são exatas em \code{double}, sem erro acumulado, e um empate
+não interrompe o processo atual.
+
+\paragraph{Fuzzy (autoral).} É a opção ``baseada em IA'' sugerida. Quatro
+entradas normalizadas (folga até o deadline, tempo restante, prioridade e tempo
+na fila) passam por conjuntos fuzzy e por 13 regras, por exemplo ``folga
+crítica $\to$ 1,00'', ``prioridade alta e restante curto $\to$ 0,75'' e
+``espera longa $\to$ 0,65'' (envelhecimento). A nota de urgência é a média das
+saídas ponderada pela força das regras (Sugeno de ordem zero):
+\[
+  \mathit{urgência} = \frac{\sum_i w_i\, z_i}{\sum_i w_i}.
+\]
+Para evitar trocas que não compensam, o processo na CPU só é interrompido se o
+melhor da fila vencer por $0{,}05 \times (1 + \mathit{sobrecarga})$, no máximo
+0,25; e quem já perdeu o deadline cede a vez aos que ainda podem cumprir o seu.
+
+\paragraph{Memória virtual (bônus).} Paginação por demanda com molduras
+compartilhadas (padrão: metade das páginas) e substituição LRU ou FIFO. Cada
+u.t. de execução acessa uma página; a sequência de acessos é sorteada antes da
+simulação a partir do \code{seed}, com localidade (80\% na mesma página ou numa
+vizinha), então todos os algoritmos recebem exatamente os mesmos acessos. Um
+page fault bloqueia o processo por \code{custo\_disco} u.t. e libera a CPU para
+outro.
+
+\paragraph{Saídas e validação.} A linha de comando gera o Gantt em PNG ou SVG,
+a tabela final, o resumo, o log de eventos, CSV/JSON e o modo passo a passo
+(\code{--delay}). A interface web mostra o mesmo resultado com reprodução
+animada, a fila de prontos em cada instante e o comparativo dos 7 algoritmos.
+São 38 casos de teste automáticos (cerca de 62 mil verificações): os Gantts do
+caso base conferidos à mão e invariantes em 120 entradas aleatórias, como
+``espera = turnaround $-$ execução'' e ``a mesma entrada gera a mesma saída''.
+
+\section{Gantts e tabelas}
+
+\subsection{Caso base}
+
+quantum = 2, sobrecarga = 1; P1 (chegada 0, execução 5, deadline 8,
+prioridade 2), P2 (1, 4, 12, 1), P3 (3, 2, 20, 3). Nos Gantts em texto,
+\code{S} é sobrecarga, \code{!} marca execução depois do deadline e \code{-} é
+CPU ociosa.
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabularx}{\linewidth}{lL}
+    \toprule
+    Algoritmo & Gantt da CPU \\
+    \midrule
+    FIFO & \code{P1[0,5) S P2[6,10) S P3[11,13)} \\
+    SJF & \code{P1[0,5) S P3[6,8) S P2[9,12) P2![12,13)} \\
+    RR & \code{P1[0,2) S P2[3,5) S P1[6,8) S P3[9,11) S P2![12,14) S P1![15,16)} \\
+    Prioridades & \code{P1[0,1) S P2[2,6) S P1[7,8) P1![8,11) S P3[12,14)} \\
+    EDF & \code{P1[0,5) S P2[6,10) S P3[11,13)} \\
+    CFS-Sim & P1, P2 e P3 intercalados em fatias de 1 u.t. até $t = 21$ (Figura~\ref{fig:cfs}) \\
+    Fuzzy & \code{P1[0,2) S P2[3,7) S P1![8,9) S P3[10,12) S P1![13,15)} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Gantt da CPU de cada algoritmo no caso base.}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/gantt_cfs_base.png}
+  \caption{CFS-Sim no caso base: os processos se intercalam em fatias curtas,
+    como prevê o enunciado, e cada troca custa 1 u.t. (vermelho listrado).}
+  \label{fig:cfs}
+\end{figure}
+
+\begin{table}[h]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    Algoritmo & Espera & Turnaround & Resposta & Throughput & Ociosa & Trocas & Preemp. & Deadl. perd. & Total \\
+    \midrule
+    FIFO        & 4,33  & 8,00  & 4,33 & 0,231 & 15,4\% & 2  & 0 & 0 de 3 & 13 \\
+    SJF         & 3,67  & 7,33  & 3,67 & 0,231 & 15,4\% & 2  & 0 & 1 de 3 & 13 \\
+    RR          & 8,67  & 12,33 & 2,67 & 0,188 & 31,2\% & 5  & 3 & 2 de 3 & 16 \\
+    Prioridades & 5,33  & 9,00  & 3,33 & 0,214 & 21,4\% & 3  & 1 & 1 de 3 & 14 \\
+    EDF         & 4,33  & 8,00  & 4,33 & 0,231 & 15,4\% & 2  & 0 & 0 de 3 & 13 \\
+    CFS-Sim     & 14,00 & 17,67 & 3,33 & 0,143 & 47,6\% & 10 & 8 & 2 de 3 & 21 \\
+    Fuzzy       & 6,33  & 10,00 & 3,00 & 0,200 & 26,7\% & 4  & 2 & 1 de 3 & 15 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Métricas médias no caso base (tempos em u.t.).}
+\end{table}
+
+\subsection{Caso com ociosidade}
+
+Quatro processos chegam espaçados ($t$ = 0, 5, 12 e 13). Os 7 algoritmos
+produzem o mesmo Gantt, \code{P1[0,2) -[2,5) P2[5,8) -[8,12) P3[12,13) S P4[14,18)}:
+o relógio avança até a próxima chegada, e depois de um período ocioso não se
+cobra sobrecarga. A CPU fica 44,4\% ociosa (38,9\% sem processo + 5,6\% de
+sobrecarga) e nenhum deadline estoura.
+
+\subsection{Caso com deadlines apertados}
+
+Cinco processos com deadlines curtos e prioridades diferentes, quantum 2 e
+sobrecarga 1.
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Algoritmo & Espera & Resposta & CPU ociosa & Trocas & Preempções & Deadlines perdidos & Tempo total \\
+    \midrule
+    FIFO        & 9,60  & 9,60 & 15,4\% & 4  & 0  & 4 de 5 & 26 \\
+    SJF         & 9,00  & 9,00 & 15,4\% & 4  & 0  & 4 de 5 & 26 \\
+    RR          & 14,20 & 6,80 & 26,7\% & 8  & 4  & 4 de 5 & 30 \\
+    Prioridades & 10,80 & 6,20 & 21,4\% & 6  & 2  & 3 de 5 & 28 \\
+    EDF         & 7,40  & 3,60 & 18,5\% & 5  & 1  & 2 de 5 & 27 \\
+    CFS-Sim     & 22,40 & 7,80 & 48,8\% & 21 & 17 & 5 de 5 & 43 \\
+    Fuzzy       & 9,20  & 3,00 & 21,4\% & 6  & 2  & 1 de 5 & 28 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Métricas médias no caso com deadlines apertados.}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/gantt_fuzzy_deadlines.png}
+  \caption{Fuzzy no caso com deadlines apertados: só um deadline estoura (trecho cinza).}
+\end{figure}
+
+\section{Análise quantitativa}
+
+\begin{itemize}
+  \item \textbf{Sem preempção vence quando há folga.} No caso base, SJF tem a
+    menor espera (3,67) e FIFO e EDF cumprem os três deadlines com só 2 trocas;
+    mas o SJF estoura o deadline de P2: minimizar a espera média não garante
+    cumprir prazos.
+  \item \textbf{Responder rápido custa trocas.} O Round-Robin tem a melhor
+    resposta do caso base (2,67), mas 31,2\% da CPU vai para sobrecarga e dois
+    deadlines estouram.
+  \item \textbf{Justiça tem preço com sobrecarga alta.} O CFS-Sim intercala os
+    processos de forma justa, mas com fatia 1 e sobrecarga 1 quase metade do
+    tempo é troca de contexto (47,6\% no caso base; 17 preempções no caso de
+    deadlines). Aumentar \code{fatia\_cfs} reduz esse custo.
+  \item \textbf{Com deadlines apertados, quem olha o deadline vence.} O EDF tem
+    a menor espera (7,40) e perde 2 de 5 deadlines; o Fuzzy perde só 1 de 5 e
+    tem a menor resposta (3,00), porque só interrompe quando a vantagem
+    compensa a troca, custo que o EDF ignora. Prioridades, sem envelhecimento,
+    protege o processo mais importante, mas não os demais.
+  \item \textbf{Resumo.} Nenhum algoritmo vence em todas as métricas: FIFO e
+    EDF são bons com folga, RR otimiza resposta, CFS-Sim otimiza justiça, e o
+    Fuzzy é o mais equilibrado quando prazos, prioridades e sobrecarga entram
+    em conflito.
+\end{itemize}
+
+\section{Bônus: influência da memória virtual}
+
+O caso \code{caso\_vm.json} é a entrada de exemplo do enunciado (P3 com
+execução 6 e deadline 14, \code{num\_paginas} 6, 4 e 3, \code{custo\_disco} = 3,
+\code{seed} = 42), comparado com o mesmo caso com a memória virtual desligada
+(\code{--no-vm}).
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{lcccc}
+    \toprule
+    Algoritmo & Tempo total & Espera média & Page faults & Deadlines perdidos \\
+              & sem $\to$ com VM & sem $\to$ com VM & & sem $\to$ com VM \\
+    \midrule
+    FIFO        & 17 $\to$ 28 & 4,33 $\to$ 14,33  & 8 & 1 $\to$ 3 \\
+    SJF         & 17 $\to$ 28 & 4,33 $\to$ 14,33  & 8 & 1 $\to$ 3 \\
+    RR          & 21 $\to$ 31 & 10,67 $\to$ 22,33 & 9 & 3 $\to$ 3 \\
+    Prioridades & 18 $\to$ 30 & 5,33 $\to$ 16,33  & 8 & 2 $\to$ 3 \\
+    EDF         & 17 $\to$ 30 & 4,33 $\to$ 16,00  & 8 & 1 $\to$ 3 \\
+    CFS-Sim     & 26 $\to$ 34 & 15,00 $\to$ 21,67 & 8 & 3 $\to$ 3 \\
+    Fuzzy       & 17 $\to$ 30 & 4,33 $\to$ 16,33  & 8 & 1 $\to$ 3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Impacto da memória virtual no caso \code{caso\_vm.json}.}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/gantt_rr_vm.png}
+  \caption{Round-Robin com memória virtual: o amarelo listrado é a espera pelo
+    disco e os triângulos marcam os page faults.}
+\end{figure}
+
+A memória virtual alonga o tempo total de todos os algoritmos em 8 a 13 u.t. e
+faz todos perderem os três deadlines. Como os acessos são os mesmos para todos,
+o número de faltas quase não muda (8 ou 9); o que muda é quanto da espera pelo
+disco é escondido executando outro processo. Pela regra de sobrecarga, um
+processo pode pagar a troca e sofrer page fault logo em seguida; a troca
+seguinte paga de novo, o que gera duas sobrecargas seguidas no Gantt.
+
+\section{Conclusão}
+
+O simulador cobre os 7 algoritmos, as regras gerais, as saídas obrigatórias, o
+modo passo a passo e o bônus de memória virtual, com resultados determinísticos
+e conferidos por testes. Nestes casos, a sobrecarga de contexto é o que mais
+separa os algoritmos, e o autoral se destaca por levá-la em conta ao decidir a
+preempção.
+
+\end{document}
