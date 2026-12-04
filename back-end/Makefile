@@ -32,6 +32,10 @@ test: compile
 casos: compile
 	sh ../scripts/comparar_todos.sh $(SIMSO_BIN)
 
+# Gantt e métricas esperados de cada algoritmo em cada caso, em resultados/
+esperados: compile
+	python3 ../scripts/gerar_esperados.py $(SIMSO_BIN)
+
 # servidor da interface web em http://127.0.0.1:8080
 run: compile
 	$(SERVER_BIN)
@@ -43,4 +47,4 @@ all:
 clean:
 	cmake -E rm -rf build
 
-.PHONY: compile test casos run all clean
+.PHONY: compile test casos esperados run all clean

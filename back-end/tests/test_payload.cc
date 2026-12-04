@@ -58,7 +58,7 @@ TEST_CASE("Saídas: SVG tem as cores e a linha de deadline") {
   metrics_report m = compute_metrics(r);
   std::string svg = gantt::to_svg(r, m);
   CHECK(svg.find("#047554") != std::string::npos);           // verde: execução
-  CHECK(svg.find("hce4714e29172") != std::string::npos);     // vermelho listrado: sobrecarga
+  CHECK(svg.find("hd1242ff0969c") != std::string::npos);     // vermelho listrado: sobrecarga
   CHECK(svg.find("#6b7480") != std::string::npos);           // cinza: estouro (P2)
   CHECK(svg.find("stroke-dasharray") != std::string::npos);  // deadline
 }

@@ -28,6 +28,7 @@ cd back-end
 make          # compila (build/linux/simso)
 make test     # roda os testes automáticos
 make casos    # roda casos/*.json com os 7 algoritmos e grava tudo em out/
+make esperados  # regenera resultados/: Gantt e métricas esperados de cada algoritmo
 make run      # servidor da interface web em http://127.0.0.1:8080
 make clean
 ```
@@ -70,6 +71,10 @@ comparativa no final.
   termino, espera, turnaround, resposta, deadline_ok?
 - **Resumo:** médias, throughput, % de CPU ociosa (ociosa + sobrecarga),
   trocas de contexto, preempções, deadlines perdidos, page faults.
+
+O Gantt esperado e as métricas médias de cada algoritmo em cada caso de
+`casos/` (inclusive o CFS-Sim) estão publicados em
+[`resultados/`](resultados/README.md).
 
 ---
 
@@ -191,7 +196,8 @@ obrigatórios; `num_paginas` é opcional. Erros apontam o campo, por exemplo
 
 ```
 casos/                 # casos do enunciado: base, ociosidade, memória virtual, deadlines
-scripts/               # comparar_todos.sh (usado por make casos)
+resultados/            # Gantt (SVG e texto) e métricas médias esperados, por caso e algoritmo
+scripts/               # comparar_todos.sh (make casos) e gerar_esperados.py (make esperados)
 back-end/
   cli.cc               # programa simso
   server.cc            # servidor HTTP da interface web (POST /simulate)

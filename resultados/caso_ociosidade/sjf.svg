@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080.0" height="396.0" viewBox="0 0 1080.0 396.0" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">
+<defs>
+<pattern id="hd1242ff0969c" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#d1242f"/><line x1="0" y1="0" x2="0" y2="6" stroke="#f0969c" stroke-width="3"/></pattern>
+</defs>
+<rect x="0.0" y="0.0" width="1080.0" height="396.0" fill="#ffffff"/>
+<text x="20.0" y="24.0" font-size="18.0" fill="#181f27" text-anchor="start" dominant-baseline="central" font-weight="bold">SimSO · SJF</text>
+<text x="20.0" y="48.0" font-size="11.0" fill="#555f6b" text-anchor="start" dominant-baseline="central">quantum=2  sobrecarga=1 (toda troca)  memória virtual: desligada</text>
+<line x1="140.0" y1="78.0" x2="140.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="140.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">0</text>
+<line x1="180.0" y1="78.0" x2="180.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="180.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">1</text>
+<line x1="220.0" y1="78.0" x2="220.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="220.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">2</text>
+<line x1="260.0" y1="78.0" x2="260.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="260.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">3</text>
+<line x1="300.0" y1="78.0" x2="300.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="300.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">4</text>
+<line x1="340.0" y1="78.0" x2="340.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="340.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">5</text>
+<line x1="380.0" y1="78.0" x2="380.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="380.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">6</text>
+<line x1="420.0" y1="78.0" x2="420.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="420.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">7</text>
+<line x1="460.0" y1="78.0" x2="460.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="460.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">8</text>
+<line x1="500.0" y1="78.0" x2="500.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="500.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">9</text>
+<line x1="540.0" y1="78.0" x2="540.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="540.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">10</text>
+<line x1="580.0" y1="78.0" x2="580.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="580.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">11</text>
+<line x1="620.0" y1="78.0" x2="620.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="620.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">12</text>
+<line x1="660.0" y1="78.0" x2="660.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="660.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">13</text>
+<line x1="700.0" y1="78.0" x2="700.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="700.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">14</text>
+<line x1="740.0" y1="78.0" x2="740.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="740.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">15</text>
+<line x1="780.0" y1="78.0" x2="780.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="780.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">16</text>
+<line x1="820.0" y1="78.0" x2="820.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="820.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">17</text>
+<line x1="860.0" y1="78.0" x2="860.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="860.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">18</text>
+<line x1="900.0" y1="78.0" x2="900.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="900.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">19</text>
+<line x1="940.0" y1="78.0" x2="940.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="940.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">20</text>
+<line x1="980.0" y1="78.0" x2="980.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="980.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">21</text>
+<line x1="1020.0" y1="78.0" x2="1020.0" y2="276.0" stroke="#e2e7ec" stroke-width="1.0"/>
+<text x="1020.0" y="288.0" font-size="10.0" fill="#555f6b" text-anchor="middle" dominant-baseline="central">22</text>
+<text x="1020.0" y="304.0" font-size="10.0" fill="#555f6b" text-anchor="end" dominant-baseline="central">tempo (u.t.)</text>
+<rect x="140.0" y="84.0" width="880.0" height="26.0" fill="#f9fafc"/>
+<text x="20.0" y="97.0" font-size="13.0" fill="#181f27" text-anchor="start" dominant-baseline="central" font-weight="bold">P1</text>
+<text x="130.0" y="97.0" font-size="10.0" fill="#555f6b" text-anchor="end" dominant-baseline="central">p2 d5</text>
+<polygon points="140.0,111.0 143.6,117.0 136.4,117.0" fill="#555f6b"/>
+<rect x="140.0" y="122.0" width="880.0" height="26.0" fill="#f9fafc"/>
+<text x="20.0" y="135.0" font-size="13.0" fill="#181f27" text-anchor="start" dominant-baseline="central" font-weight="bold">P2</text>
+<text x="130.0" y="135.0" font-size="10.0" fill="#555f6b" text-anchor="end" dominant-baseline="central">p1 d10</text>
+<polygon points="340.0,149.0 343.6,155.0 336.4,155.0" fill="#555f6b"/>
+<rect x="140.0" y="160.0" width="880.0" height="26.0" fill="#f9fafc"/>
+<text x="20.0" y="173.0" font-size="13.0" fill="#181f27" text-anchor="start" dominant-baseline="central" font-weight="bold">P3</text>
+<text x="130.0" y="173.0" font-size="10.0" fill="#555f6b" text-anchor="end" dominant-baseline="central">p3 d15</text>
+<polygon points="620.0,187.0 623.6,193.0 616.4,193.0" fill="#555f6b"/>
+<rect x="140.0" y="198.0" width="880.0" height="26.0" fill="#f9fafc"/>
+<text x="20.0" y="211.0" font-size="13.0" fill="#181f27" text-anchor="start" dominant-baseline="central" font-weight="bold">P4</text>
+<text x="130.0" y="211.0" font-size="10.0" fill="#555f6b" text-anchor="end" dominant-baseline="central">p1 d22</text>
+<polygon points="660.0,225.0 663.6,231.0 656.4,231.0" fill="#555f6b"/>
+<rect x="140.0" y="87.0" width="80.0" height="20.0" fill="#047554"/>
+<rect x="340.0" y="125.0" width="120.0" height="20.0" fill="#047554"/>
+<rect x="620.0" y="163.0" width="40.0" height="20.0" fill="#047554"/>
+<rect x="660.0" y="201.0" width="40.0" height="20.0" fill="url(#hd1242ff0969c)"/>
+<rect x="700.0" y="201.0" width="160.0" height="20.0" fill="#047554"/>
+<line x1="340.0" y1="79.0" x2="340.0" y2="115.0" stroke="#181f27" stroke-width="2.0" stroke-dasharray="4 3"/>
+<line x1="540.0" y1="117.0" x2="540.0" y2="153.0" stroke="#181f27" stroke-width="2.0" stroke-dasharray="4 3"/>
+<line x1="740.0" y1="155.0" x2="740.0" y2="191.0" stroke="#181f27" stroke-width="2.0" stroke-dasharray="4 3"/>
+<line x1="1020.0" y1="193.0" x2="1020.0" y2="229.0" stroke="#181f27" stroke-width="2.0" stroke-dasharray="4 3"/>
+<text x="20.0" y="259.0" font-size="13.0" fill="#181f27" text-anchor="start" dominant-baseline="central" font-weight="bold">CPU</text>
+<rect x="140.0" y="246.0" width="80.0" height="26.0" fill="#047554"/>
+<text x="180.0" y="259.0" font-size="11.0" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold">P1</text>
+<rect x="220.0" y="246.0" width="120.0" height="26.0" fill="#f0f3f6"/>
+<rect x="220.5" y="246.5" width="119.0" height="25.0" fill="none" stroke="#8c949f"/>
+<rect x="340.0" y="246.0" width="120.0" height="26.0" fill="#047554"/>
+<text x="400.0" y="259.0" font-size="11.0" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold">P2</text>
+<rect x="460.0" y="246.0" width="160.0" height="26.0" fill="#f0f3f6"/>
+<rect x="460.5" y="246.5" width="159.0" height="25.0" fill="none" stroke="#8c949f"/>
+<rect x="620.0" y="246.0" width="40.0" height="26.0" fill="#047554"/>
+<text x="640.0" y="259.0" font-size="11.0" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold">P3</text>
+<rect x="660.0" y="246.0" width="40.0" height="26.0" fill="url(#hd1242ff0969c)"/>
+<rect x="700.0" y="246.0" width="160.0" height="26.0" fill="#047554"/>
+<text x="780.0" y="259.0" font-size="11.0" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold">P4</text>
+<rect x="20.0" y="315.0" width="16.0" height="10.0" fill="#047554"/>
+<text x="42.0" y="320.0" font-size="11.0" fill="#555f6b" text-anchor="start" dominant-baseline="central">execução</text>
+<rect x="112.8" y="315.0" width="16.0" height="10.0" fill="#6b7480"/>
+<text x="134.8" y="320.0" font-size="11.0" fill="#555f6b" text-anchor="start" dominant-baseline="central">estouro de deadline</text>
+<rect x="278.2" y="315.0" width="16.0" height="10.0" fill="url(#hd1242ff0969c)"/>
+<text x="300.2" y="320.0" font-size="11.0" fill="#555f6b" text-anchor="start" dominant-baseline="central">sobrecarga de contexto</text>
+<rect x="463.4" y="315.0" width="16.0" height="10.0" fill="#f0f3f6"/>
+<rect x="463.9" y="315.5" width="15.0" height="9.0" fill="none" stroke="#8c949f"/>
+<text x="485.4" y="320.0" font-size="11.0" fill="#555f6b" text-anchor="start" dominant-baseline="central">CPU ociosa</text>
+<line x1="577.4" y1="313.0" x2="577.4" y2="327.0" stroke="#181f27" stroke-width="2.0" stroke-dasharray="4 3"/>
+<text x="591.4" y="320.0" font-size="11.0" fill="#555f6b" text-anchor="start" dominant-baseline="central">deadline</text>
+<polygon points="670.2,316.0 673.8,322.0 666.6,322.0" fill="#555f6b"/>
+<text x="684.2" y="320.0" font-size="11.0" fill="#555f6b" text-anchor="start" dominant-baseline="central">chegada</text>
+<text x="20.0" y="366.0" font-size="11.0" fill="#181f27" text-anchor="start" dominant-baseline="central">espera média 0.25 · turnaround médio 2.75 · resposta média 0.25 · throughput 0.222 proc/u.t.</text>
+<text x="20.0" y="382.0" font-size="11.0" fill="#181f27" text-anchor="start" dominant-baseline="central">CPU ociosa 44.4% · trocas de contexto 1 · preempções 0 · deadlines perdidos 0/4</text>
+</svg>

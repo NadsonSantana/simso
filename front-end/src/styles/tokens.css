@@ -8,8 +8,8 @@
  *     cabeçalhos, eixos, texto de apoio, estados selecionados).
  *   - 10% ação: primária azul (rampa ancorada no #0176d3 do Lightning),
  *     reservada a CTAs, foco, item ativo, cursor e melhor valor nos gráficos.
- *   - Acentos quentes em complementar dividido do azul (vermelho-alaranjado ~38°
- *     e mostarda ~95°) para custo, erro e espera: nunca parecem ação.
+ *   - Acentos quentes para custo, erro e espera (vermelho ~25° na sobrecarga,
+ *     como pede o enunciado, e mostarda ~95° no disco): nunca parecem ação.
  *   - Execução em verde-azulado (165°), exigido pelo enunciado.
  *
  * Contraste conferido (WCAG): texto ≥ 4,5:1, bordas de campo, ícones e marcas
@@ -138,7 +138,7 @@
    * enunciado: verde = execução, vermelho = sobrecarga, cinza = estouro */
   --chart-run: #047554; /* 5,7:1 */
   --chart-on-run: #ffffff; /* rótulo: 5,7:1 */
-  --chart-overhead: #ce4714; /* 4,6:1 · com hachura */
+  --chart-overhead: #d1242f; /* 5,2:1 · com hachura */
   --chart-overhead-stripe: rgba(255, 255, 255, 0.4);
   --chart-late: var(--neutral-500); /* 4,7:1 */
   --chart-on-late: #ffffff; /* rótulo: 4,7:1 */
@@ -167,7 +167,7 @@
   /* marca (barrinhas de Gantt do logotipo) */
   --brand-mark-bg: var(--primary-900);
   --brand-mark-run: #3fb58a;
-  --brand-mark-overhead: #f08a63;
+  --brand-mark-overhead: #f0727a;
 }
 
 /* ============================================================ tema escuro
@@ -216,7 +216,7 @@
 
   --chart-run: #258e6a; /* 4,1:1 */
   --chart-on-run: var(--neutral-950); /* rótulo escuro: 4,6:1 */
-  --chart-overhead: #be5737; /* 3,6:1 · com hachura */
+  --chart-overhead: #e5534b; /* 4,5:1 · com hachura */
   --chart-overhead-stripe: rgba(13, 18, 25, 0.35);
   --chart-late: #9199a4; /* 5,8:1 */
   --chart-on-late: var(--neutral-950); /* 6,5:1 */

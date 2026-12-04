@@ -19,8 +19,8 @@ const color GRID{226, 231, 236};   // --neutral-200
 const color ROW{249, 250, 252};    // --neutral-50
 const color RUN_C{4, 117, 84};     // verde: execução (#047554, 5,7:1)
 const color LATE_C{107, 116, 128}; // cinza: estouro de deadline (#6b7480, 4,7:1)
-const color OVH_C{206, 71, 20};    // vermelho: sobrecarga (#ce4714, 4,6:1)
-const color OVH_STRIPE{226, 145, 114}; // listras da sobrecarga (codificação secundária)
+const color OVH_C{209, 36, 47};    // vermelho: sobrecarga (#d1242f, 5,2:1)
+const color OVH_STRIPE{240, 150, 156}; // listras da sobrecarga (codificação secundária)
 const color IDLE_C{240, 243, 246}; // --neutral-100
 const color IDLE_EDGE{140, 148, 159}; // --neutral-400 (3,1:1)
 const color DISK_BG{251, 245, 223};

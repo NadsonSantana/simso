@@ -1,6 +1,7 @@
 #include "canvas.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 
@@ -127,27 +128,44 @@ std::string SvgCanvas::str() const {
 
 // ---------------------------------------------------------------- PNG
 
-// a fonte bitmap só tem ASCII: troca letras acentuadas pela base
-static std::string to_ascii(const std::string &s) {
-  // U+00C0..U+00FF
+// A fonte bitmap só tem ASCII. Letras acentuadas viram a letra base e o acento
+// é desenhado à parte (ver draw_accent), para "execução" sair com til e cedilha.
+enum class accent : char { NONE = '0', GRAVE = 'g', ACUTE = 'a', CIRCUMFLEX = 'c', TILDE = 't', DIAERESIS = 'd', CEDILLA = 'C' };
+
+struct ascii_text {
+  std::string chars;           // letras base
+  std::vector<accent> accents; // um por letra
+};
+
+static ascii_text to_ascii(const std::string &s) {
+  // U+00C0..U+00FF: letra base e acento
   static const char *latin1 = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo/ouuuuypy";
-  std::string out;
+  static const char *marks = "gactd00Cgacdgacd0tgactd00gacda00";
+  ascii_text out;
+  auto push = [&](char c, accent a) {
+    out.chars += c;
+    out.accents.push_back(a);
+  };
   for (size_t i = 0; i < s.size(); i++) {
     unsigned char c = s[i];
     if (c < 0x80) {
-      out += static_cast<char>(c);
+      push(static_cast<char>(c), accent::NONE);
     } else if (c == 0xC3 && i + 1 < s.size()) {
       unsigned char d = s[++i];
       int idx = d - 0x80;
-      out += (idx >= 0 && idx < 64) ? latin1[idx] : '?';
+      if (idx >= 0 && idx < 64) {
+        push(latin1[idx], static_cast<accent>(marks[idx % 32]));
+      } else {
+        push('?', accent::NONE);
+      }
     } else if (c == 0xC2 && i + 1 < s.size()) {
       unsigned char d = s[++i];
-      out += d == 0xB7 ? '-' : ' '; // "·"
+      push(d == 0xB7 ? '-' : ' ', accent::NONE); // "·"
     } else {
       while (i + 1 < s.size() && (static_cast<unsigned char>(s[i + 1]) & 0xC0) == 0x80) {
         i++;
       }
-      out += '?';
+      push('?', accent::NONE);
     }
   }
   return out;
@@ -237,13 +255,54 @@ void RasterCanvas::triangle(double cx, double y, double size, color c, bool poin
 }
 
 double RasterCanvas::text_width(const std::string &s, double size) const {
-  std::string a = to_ascii(s);
+  std::string a = to_ascii(s).chars;
   return stb_easy_font_width(a.data()) * font_scale(size);
+}
+
+// Acento sobre (ou cedilha sob) a letra que começa em gx, em unidades da fonte:
+// minúsculas ocupam as linhas 2..7 e maiúsculas 0..7, com a letra entre x e x+4.
+static void draw_accent(RasterCanvas &cv, double ox, double oy, double k, double gx, char base, accent a, color c) {
+  bool narrow = base == 'i' || base == 'I';
+  double x0 = narrow ? gx - 1.5 : gx; // "i" tem 1 unidade: o acento centraliza sobre ela
+  double top = std::isupper(static_cast<unsigned char>(base)) ? -2.0 : (base == 'i' ? -1.0 : 0.0);
+  auto px = [&](double ux, double uy, double uw = 1, double uh = 1) { cv.rect(ox + ux * k, oy + uy * k, uw * k, uh * k, c); };
+  switch (a) {
+    case accent::ACUTE:
+      px(x0 + 2, top);
+      px(x0 + 1, top + 1);
+      break;
+    case accent::GRAVE:
+      px(x0 + 1, top);
+      px(x0 + 2, top + 1);
+      break;
+    case accent::CIRCUMFLEX:
+      px(x0 + 0.5, top + 1);
+      px(x0 + 1.5, top);
+      px(x0 + 2.5, top + 1);
+      break;
+    case accent::TILDE:
+      px(x0, top + 1);
+      px(x0 + 1, top);
+      px(x0 + 2, top + 1);
+      px(x0 + 3, top);
+      break;
+    case accent::DIAERESIS:
+      px(x0 + 0.5, top + 1);
+      px(x0 + 2.5, top + 1);
+      break;
+    case accent::CEDILLA:
+      px(x0 + 2, 7);
+      px(x0 + 1, 8, 2, 1);
+      break;
+    case accent::NONE:
+      break;
+  }
 }
 
 void RasterCanvas::text(double x, double y, const std::string &s, color c, double size, text_anchor anchor,
                         bool bold) {
-  std::string a = to_ascii(s);
+  ascii_text t = to_ascii(s);
+  std::string a = t.chars;
   if (a.empty()) {
     return;
   }
@@ -267,6 +326,19 @@ void RasterCanvas::text(double x, double y, const std::string &s, color c, doubl
     if (bold) {
       rect(qx + 0.5, qy, qw, qh, c);
     }
+  }
+
+  // posição de cada letra = soma dos avanços das anteriores
+  double gx = 0;
+  for (size_t i = 0; i < a.size(); i++) {
+    if (t.accents[i] != accent::NONE) {
+      draw_accent(*this, ox, oy, k, gx, a[i], t.accents[i], c);
+      if (bold) {
+        draw_accent(*this, ox + 0.5, oy, k, gx, a[i], t.accents[i], c);
+      }
+    }
+    char one[2] = {a[i], '\0'};
+    gx += stb_easy_font_width(one);
   }
 }
 
